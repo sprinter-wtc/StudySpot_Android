@@ -1,0 +1,93 @@
+# ========================================
+# Android / Kotlin 프로젝트용 .gitignore
+# ========================================
+
+# Gradle
+.gradle/
+build/
+**/build/
+!gradle/wrapper/gradle-wrapper.jar
+.gradle/
+local.properties
+
+# Android Studio
+.idea/
+*.iml
+*.ipr
+*.iws
+.DS_Store
+captures/
+.externalNativeBuild/
+.cxx/
+
+# Mac OS
+.DS_Store
+.AppleDouble
+.LSOverride
+Icon?
+._*
+.Spotlight-V100
+.Trashes
+ehthumbs.db
+Thumbs.db
+
+# Log / Temp
+*.log
+*.tmp
+*.swp
+*.lock
+
+# Kotlin / Java
+*.class
+*.jar
+*.war
+*.ear
+
+# Unit test / coverage
+*.ec
+*.exec
+coverage/
+test-results/
+outputs/
+reports/
+
+# Android Gradle Caches
+/.gradle/
+/build/
+/out/
+
+# Keystore (보안)
+*.jks
+*.keystore
+*.pem
+*.key
+*.p12
+*.pfx
+
+# NDK / C++
+obj/
+*.so
+
+# Firebase / Google Services
+google-services.json
+fabric.properties
+crashlytics.properties
+
+# JetBrains Fleet & IntelliJ
+.fleet/
+.idea/
+out/
+
+# Lint & Analyzer
+lint/reports/
+lint/tmp/
+*.sarif
+
+# Others
+*.orig
+*.bak
+*.rej
+
+# Generated binding / navigation
+**/navigation.json
+**/generated/
