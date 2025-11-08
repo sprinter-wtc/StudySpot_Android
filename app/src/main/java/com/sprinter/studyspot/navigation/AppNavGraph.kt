@@ -12,6 +12,7 @@ import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.navArgument
+import com.sprinter.studyspot.timer.ui.TimerRunningScreen
 import com.sprinter.studyspot.timer.ui.TimerScreen
 import com.sprinter.studyspot.timer.ui.TimerSettingScreen
 import com.sprinter.studyspot.timer.ui.component.BottomNavBar
@@ -29,7 +30,7 @@ fun AppNavGraph(navController: NavHostController) {
     Scaffold(
         bottomBar = {
             // ✅ TimerSetting 화면에서는 하단바 숨기기
-            if (!currentRoute.startsWith("timerSetting")) {
+            if (!currentRoute.startsWith("timerSetting") && !currentRoute.startsWith("timerRunning")) {
                 BottomNavBar(navController = navController, currentRoute = currentRoute)
             }
         }
@@ -105,6 +106,33 @@ fun AppNavGraph(navController: NavHostController) {
                     initialSecond = second,
                     initialColor = initialColor,
                     timerId = if (id.isNotEmpty()) id else null
+                )
+            }
+
+            composable(
+                route = "timerRunning?title={title}&color={color}&total={total}",
+                arguments = listOf(
+                    navArgument("title") { type = NavType.StringType; defaultValue = "" },
+                    navArgument("color") { type = NavType.StringType; defaultValue = "0" },
+                    navArgument("total") { type = NavType.LongType; defaultValue = 0L }
+                )
+            ) { backStackEntry ->
+                val title = backStackEntry.arguments?.getString("title") ?: ""
+                val colorValue = backStackEntry.arguments?.getString("color") ?: "0"
+                val total = backStackEntry.arguments?.getLong("total") ?: 0L
+
+                val color = try {
+                    if (colorValue == "0" || colorValue.isBlank()) Color(0xFFD9D9D9)
+                    else Color(colorValue.toULong())
+                } catch (e: Exception) {
+                    Color(0xFFD9D9D9)
+                }
+
+                TimerRunningScreen(
+                    navController = navController,
+                    title = title,
+                    color = color,
+                    totalSeconds = total
                 )
             }
         }

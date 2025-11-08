@@ -81,180 +81,186 @@ fun TimerScreen(
     }
 
     val total = (hour * 3600L) + (minute * 60L) + second
-
     val remainingSeconds = (total - elapsed).coerceAtLeast(0L)
     val h = remainingSeconds / 3600
     val m = (remainingSeconds % 3600) / 60
     val s = remainingSeconds % 60
     val timeText = String.format("%02d:%02d:%02d", h, m, s)
 
-    // ✅ 전체 배경은 흰색
+    // ✅ 전체 배경 완전 흰색 (상단 연분홍 제거)
     Surface(
         modifier = Modifier.fillMaxSize(),
-        color = Color.White
+        color = Color.Transparent
     ) {
-        Column(
-            modifier = modifier.fillMaxSize(),
-            horizontalAlignment = Alignment.CenterHorizontally
+        Box(
+            modifier = Modifier
+                .fillMaxSize()
+                .background(Color.White)  // ✅ 상단 StatusBar까지 완전히 흰색으로 덮음
         ) {
-            // ✅ 상단 회색 영역 (타이머 영역)
-            Box(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .weight(0.45f) // 상단 비율 조정
-                    .background(Color(0xFFF5F5F5)), // 🔹 살짝 연한 회색 배경 (#F5F5F5 or #D9D9D9)
-                contentAlignment = Alignment.Center
+            Column(
+                modifier = modifier.fillMaxSize(),
+                horizontalAlignment = Alignment.CenterHorizontally
             ) {
-                Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                    Box(
-                        modifier = Modifier
-                            .size(circleSize)
-                            .aspectRatio(1f)
-                            .background(Color(0xFFD9D9D9), RoundedCornerShape(999.dp)),
-                        contentAlignment = Alignment.Center
-                    ) {
-                        TimerProgress(
-                            totalSeconds = total,
-                            elapsedSeconds = elapsed,
-                            modifier = Modifier.fillMaxSize()
-                        )
-                    }
-
-                    Spacer(modifier = Modifier.height(16.dp))
-                    Text("남은시간", fontSize = 14.sp, color = Color.Gray)
-                    Spacer(modifier = Modifier.height(4.dp))
-                    Text(
-                        text = timeText,
-                        fontSize = if (screenWidth < 360.dp) 28.sp else 36.sp,
-                        fontWeight = FontWeight.Bold,
-                        color = Color.Black
-                    )
-                }
-            }
-
-// ✅ 하단 흰색 영역
-            Surface(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .weight(0.55f),
-                color = Color.White
-            ) {
-                Column {
-                    // 🔹 타이머 / 기록 탭 바
-                    Row(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .padding(horizontal = 41.dp)
-                    ) {
-                        TabRow(
-                            selectedTabIndex = selectedTab,
-                            containerColor = Color.Transparent,
-                            divider = { },
+                // ✅ 상단 회색 영역 (타이머 영역)
+                Box(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .weight(0.45f)
+                        .background(Color(0xFFF5F5F5)),
+                    contentAlignment = Alignment.Center
+                ) {
+                    Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                        Box(
                             modifier = Modifier
-                                .fillMaxWidth()
-                                .height(48.dp),
-                            indicator = { tabPositions ->
-                                Box(
-                                    modifier = Modifier
-                                        .tabIndicatorOffset(tabPositions[selectedTab])
-                                        .height(2.dp)
-                                        .background(Color.Black)
-                                )
-                            }
+                                .size(circleSize)
+                                .aspectRatio(1f)
+                                .background(Color(0xFFD9D9D9), RoundedCornerShape(999.dp)),
+                            contentAlignment = Alignment.Center
                         ) {
-                            Tab(selected = selectedTab == 0, onClick = { selectedTab = 0 }) {
-                                Text(
-                                    "타이머",
-                                    fontWeight = FontWeight.Medium,
-                                    fontSize = 14.sp,
-                                    color = if (selectedTab == 0) Color.Black else Color.Gray,
-                                    modifier = Modifier.padding(vertical = 12.dp)
-                                )
-                            }
-                            Tab(selected = selectedTab == 1, onClick = { selectedTab = 1 }) {
-                                Text(
-                                    "기록",
-                                    fontWeight = FontWeight.Medium,
-                                    fontSize = 14.sp,
-                                    color = if (selectedTab == 1) Color.Black else Color.Gray,
-                                    modifier = Modifier.padding(vertical = 12.dp)
-                                )
-                            }
-                        }
-                    }
-
-                    Spacer(modifier = Modifier.height(16.dp))
-
-                    // 🔹 리스트 + 아이콘 고정 부분
-                    Box(modifier = Modifier.fillMaxSize()) {
-
-                        LazyColumn(
-                            modifier = Modifier
-                                .fillMaxSize()
-                                .padding(bottom = 80.dp) // 아이콘 공간 확보
-                        ) {
-                            items(timerList) { timer ->
-                                SwipeableStudyItem(
-                                    color = timer.color,
-                                    title = timer.title,
-                                    time = String.format(
-                                        "%02d:%02d:%02d",
-                                        timer.hour,
-                                        timer.minute,
-                                        timer.second
-                                    ),
-                                    onEdit = {
-                                        val encodedTitle = URLEncoder.encode(timer.title, "UTF-8")
-                                        val colorValueStr = timer.color.value.toString()
-                                        navController.navigate(
-                                            "timerSetting?title=$encodedTitle&color=$colorValueStr&hour=${timer.hour}&minute=${timer.minute}&second=${timer.second}&id=${timer.id}"
-                                        )
-                                    },
-                                    onDelete = { timerViewModel.deleteTimer(timer.id) },
-                                    onClick = {
-                                        val encodedTitle = URLEncoder.encode(timer.title, "UTF-8")
-                                        val colorValueStr = timer.color.value.toString()
-                                        navController.navigate(
-                                            "timerSetting?title=$encodedTitle&color=$colorValueStr&hour=${timer.hour}&minute=${timer.minute}&second=${timer.second}"
-                                        )
-                                    }
-                                )
-                                Spacer(modifier = Modifier.height(8.dp))
-                            }
-                        }
-
-                        // 🔹 오른쪽 하단 고정 아이콘
-                        IconButton(
-                            onClick = {
-                                timerViewModel.addTimer(
-                                    TimerItemData(
-                                        id = java.util.UUID.randomUUID().toString(),
-                                        title = "새 타이머",
-                                        color = Color(0xFFD9D9D9),
-                                        hour = 0,
-                                        minute = 0,
-                                        second = 0
-                                    )
-                                )
-                            },
-                            modifier = Modifier
-                                .align(Alignment.BottomEnd)
-                                .padding(24.dp)
-                        ) {
-                            Icon(
-                                painter = painterResource(id = R.drawable.ic_add_button),
-                                contentDescription = "추가",
-                                tint = Color.Unspecified,
-                                modifier = Modifier.size(32.dp)
+                            TimerProgress(
+                                totalSeconds = total,
+                                elapsedSeconds = elapsed,
+                                modifier = Modifier.fillMaxSize()
                             )
                         }
-                    }
 
-                    Spacer(modifier = Modifier.height(24.dp))
+                        Spacer(modifier = Modifier.height(16.dp))
+                        Text("남은시간", fontSize = 14.sp, color = Color.Gray)
+                        Spacer(modifier = Modifier.height(4.dp))
+                        Text(
+                            text = timeText,
+                            fontSize = if (screenWidth < 360.dp) 28.sp else 36.sp,
+                            fontWeight = FontWeight.Bold,
+                            color = Color.Black
+                        )
+                    }
+                }
+
+                // ✅ 하단 흰색 영역
+                Surface(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .weight(0.55f),
+                    color = Color.White
+                ) {
+                    Column {
+                        // 🔹 타이머 / 기록 탭 바
+                        Row(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .padding(horizontal = 41.dp)
+                        ) {
+                            TabRow(
+                                selectedTabIndex = selectedTab,
+                                containerColor = Color.Transparent,
+                                divider = { },
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .height(48.dp),
+                                indicator = { tabPositions ->
+                                    Box(
+                                        modifier = Modifier
+                                            .tabIndicatorOffset(tabPositions[selectedTab])
+                                            .height(2.dp)
+                                            .background(Color.Black)
+                                    )
+                                }
+                            ) {
+                                Tab(selected = selectedTab == 0, onClick = { selectedTab = 0 }) {
+                                    Text(
+                                        "타이머",
+                                        fontWeight = FontWeight.Medium,
+                                        fontSize = 14.sp,
+                                        color = if (selectedTab == 0) Color.Black else Color.Gray,
+                                        modifier = Modifier.padding(vertical = 12.dp)
+                                    )
+                                }
+                                Tab(selected = selectedTab == 1, onClick = { selectedTab = 1 }) {
+                                    Text(
+                                        "기록",
+                                        fontWeight = FontWeight.Medium,
+                                        fontSize = 14.sp,
+                                        color = if (selectedTab == 1) Color.Black else Color.Gray,
+                                        modifier = Modifier.padding(vertical = 12.dp)
+                                    )
+                                }
+                            }
+                        }
+
+                        Spacer(modifier = Modifier.height(16.dp))
+
+                        // 🔹 리스트 + 아이콘 고정 부분
+                        Box(modifier = Modifier.fillMaxSize()) {
+                            LazyColumn(
+                                modifier = Modifier
+                                    .fillMaxSize()
+                                    .padding(bottom = 80.dp)
+                            ) {
+                                items(timerList) { timer ->
+                                    SwipeableStudyItem(
+                                        color = timer.color,
+                                        title = timer.title,
+                                        time = String.format(
+                                            "%02d:%02d:%02d",
+                                            timer.hour,
+                                            timer.minute,
+                                            timer.second
+                                        ),
+                                        onEdit = {
+                                            val encodedTitle =
+                                                URLEncoder.encode(timer.title, "UTF-8")
+                                            val colorValueStr = timer.color.value.toString()
+                                            navController.navigate(
+                                                "timerSetting?title=$encodedTitle&color=$colorValueStr&hour=${timer.hour}&minute=${timer.minute}&second=${timer.second}&id=${timer.id}"
+                                            )
+                                        },
+                                        onDelete = { timerViewModel.deleteTimer(timer.id) },
+                                        onClick = {
+                                            val encodedTitle =
+                                                URLEncoder.encode(timer.title, "UTF-8")
+                                            val colorValueStr = timer.color.value.toString()
+                                            val total =
+                                                timer.hour * 3600 + timer.minute * 60 + timer.second
+                                            navController.navigate(
+                                                "timerRunning?title=$encodedTitle&color=$colorValueStr&total=$total"
+                                            )
+                                        }
+                                    )
+                                    Spacer(modifier = Modifier.height(8.dp))
+                                }
+                            }
+
+                            // 🔹 오른쪽 하단 고정 아이콘
+                            IconButton(
+                                onClick = {
+                                    timerViewModel.addTimer(
+                                        TimerItemData(
+                                            id = java.util.UUID.randomUUID().toString(),
+                                            title = "새 타이머",
+                                            color = Color(0xFFD9D9D9),
+                                            hour = 0,
+                                            minute = 0,
+                                            second = 0
+                                        )
+                                    )
+                                },
+                                modifier = Modifier
+                                    .align(Alignment.BottomEnd)
+                                    .padding(24.dp)
+                            ) {
+                                Icon(
+                                    painter = painterResource(id = R.drawable.ic_add_button),
+                                    contentDescription = "추가",
+                                    tint = Color.Unspecified,
+                                    modifier = Modifier.size(32.dp)
+                                )
+                            }
+                        }
+
+                        Spacer(modifier = Modifier.height(24.dp))
+                    }
                 }
             }
-
-
         }
     }
 }

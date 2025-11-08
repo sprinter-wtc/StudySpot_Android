@@ -28,7 +28,8 @@ fun TimerProgress(
     totalSeconds: Long,
     elapsedSeconds: Long,
     maxDisplaySeconds: Long = 60 * 60L,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
+    progressColor: Color = Color(0xFFB8E9BB)
 ) {
     val density = LocalDensity.current
     val remainingSeconds = (totalSeconds - elapsedSeconds).coerceAtLeast(0L)
@@ -46,7 +47,7 @@ fun TimerProgress(
 
         // 진행 원
         drawArc(
-            color = Color(0xFFB8E9BB),
+            color = progressColor,
             startAngle = -90f,
             sweepAngle = 360f * animatedProgress,
             useCenter = true,

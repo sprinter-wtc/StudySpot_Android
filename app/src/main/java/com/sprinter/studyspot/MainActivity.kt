@@ -11,6 +11,8 @@ class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         setContent {
+            window.statusBarColor = android.graphics.Color.WHITE
+
             val navController = rememberNavController()
             AppNavGraph(navController = navController)
         }
