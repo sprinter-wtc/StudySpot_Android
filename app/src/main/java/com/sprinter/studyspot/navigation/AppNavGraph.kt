@@ -40,7 +40,7 @@ fun AppNavGraph(navController: NavHostController) {
 
             TimerScreen(
                 navController = navController,
-                timerViewModel = timerViewModel, // ✅ 공유 ViewModel 전달
+                timerViewModel = timerViewModel, // ✅ 동일 ViewModel 공유
                 colorValue = colorValue,
                 title = title,
                 hour = hour,
@@ -51,7 +51,7 @@ fun AppNavGraph(navController: NavHostController) {
 
         // 타이머 설정 화면
         composable(
-            route = "timerSetting?title={title}&color={color}&hour={hour}&minute={minute}&second={second}",
+            route = "timerSetting?id={id}&title={title}&color={color}&hour={hour}&minute={minute}&second={second}",
             arguments = listOf(
                 navArgument("id") { type = NavType.StringType; defaultValue = "" },
                 navArgument("title") { type = NavType.StringType; defaultValue = "자바스크립트" },
@@ -61,6 +61,7 @@ fun AppNavGraph(navController: NavHostController) {
                 navArgument("second") { type = NavType.IntType; defaultValue = 0 }
             )
         ) { backStackEntry ->
+            val id = backStackEntry.arguments?.getString("id") ?: ""
             val title = backStackEntry.arguments?.getString("title") ?: "자바스크립트"
             val colorValue = backStackEntry.arguments?.getString("color") ?: "0"
             val hour = backStackEntry.arguments?.getInt("hour") ?: 0
@@ -70,21 +71,18 @@ fun AppNavGraph(navController: NavHostController) {
             val initialColor = if (colorValue == "0" || colorValue.isBlank()) {
                 null
             } else {
-                try {
-                    Color(colorValue.toULong())
-                } catch (e: Exception) {
-                    null
-                }
+                try { Color(colorValue.toULong()) } catch (e: Exception) { null }
             }
 
             TimerSettingScreen(
                 navController = navController,
-                timerViewModel = timerViewModel, // ✅ 동일 ViewModel 전달
+                timerViewModel = timerViewModel, // ✅ ViewModel 동일 공유
                 initialTitle = title,
                 initialHour = hour,
                 initialMinute = minute,
                 initialSecond = second,
-                initialColor = initialColor
+                initialColor = initialColor,
+                timerId = if (id.isNotEmpty()) id else null
             )
         }
     }

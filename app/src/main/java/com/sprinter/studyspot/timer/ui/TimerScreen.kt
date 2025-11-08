@@ -61,7 +61,6 @@ fun TimerScreen(
     second: Int = 0,
     modifier: Modifier = Modifier
 ) {
-    // ❌ 기존: val timerViewModel: TimerViewModel = viewModel()  → 제거됨
     val timerList by remember { derivedStateOf { timerViewModel.timers } }
 
     val configuration = LocalConfiguration.current

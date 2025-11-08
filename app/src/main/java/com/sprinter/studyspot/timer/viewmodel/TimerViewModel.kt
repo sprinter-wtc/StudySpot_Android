@@ -16,9 +16,9 @@ class TimerViewModel : ViewModel() {
         _timers.removeAll { it.title == title }
     }
 
-    // ✅ id 기반으로 수정
     fun updateTimer(updated: TimerItemData) {
         val idx = _timers.indexOfFirst { it.id == updated.id }
         if (idx != -1) _timers[idx] = updated
+        else _timers.add(updated)
     }
 }

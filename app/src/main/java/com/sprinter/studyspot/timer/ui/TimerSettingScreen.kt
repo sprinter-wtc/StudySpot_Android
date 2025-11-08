@@ -1,4 +1,3 @@
-// timer/ui/TimerSettingScreen.kt
 package com.sprinter.studyspot.timer.ui
 
 import androidx.compose.foundation.background
@@ -60,9 +59,7 @@ private fun TimeUnitField(
     var internalValue by remember(value) { mutableStateOf(value) }
 
     LaunchedEffect(value) {
-        if (value != internalValue) {
-            internalValue = value
-        }
+        if (value != internalValue) internalValue = value
     }
 
     val isError =
@@ -72,7 +69,7 @@ private fun TimeUnitField(
         value = internalValue,
         onValueChange = { raw ->
             val digits = raw.filter { it.isDigit() }.take(maxLength)
-            if (digits != internalValue && digits.length <= maxLength) {
+            if (digits != internalValue) {
                 internalValue = digits
                 onValueChange(digits)
             }
@@ -99,21 +96,8 @@ private fun TimeUnitField(
             TransformedText(
                 text = androidx.compose.ui.text.AnnotatedString(padded),
                 offsetMapping = object : OffsetMapping {
-                    override fun originalToTransformed(offset: Int): Int {
-                        return when {
-                            offset == 0 -> 0
-                            offset == 1 -> 1
-                            else -> 2
-                        }
-                    }
-
-                    override fun transformedToOriginal(offset: Int): Int {
-                        return when {
-                            offset == 0 -> 0
-                            offset == 1 -> 1
-                            else -> 2
-                        }.coerceAtMost(text.text.length)
-                    }
+                    override fun originalToTransformed(offset: Int) = offset.coerceAtMost(2)
+                    override fun transformedToOriginal(offset: Int) = offset.coerceAtMost(2)
                 }
             )
         },
@@ -125,7 +109,7 @@ private fun TimeUnitField(
         ),
         placeholder = {
             Text(
-                text = "00",
+                "00",
                 color = Color.Gray,
                 textAlign = TextAlign.Center,
                 modifier = Modifier.fillMaxWidth()
@@ -138,195 +122,177 @@ private fun TimeUnitField(
 @Composable
 fun TimerSettingScreen(
     navController: NavController? = null,
-    timerViewModel: TimerViewModel, // ✅ ViewModel 주입
+    timerViewModel: TimerViewModel,
     initialTitle: String = "자바스크립트",
     initialHour: Int = 0,
     initialMinute: Int = 0,
     initialSecond: Int = 0,
     initialColor: Color? = null,
-    timerId: String? = null // ✅ id 전달받을 수 있도록 추가
+    timerId: String? = null
 ) {
     var selectedColor by remember { mutableStateOf<Color?>(initialColor) }
     var timerTitle by remember { mutableStateOf(initialTitle) }
 
-    var hourStr by remember(initialHour) {
-        mutableStateOf(initialHour.toString().padStart(2, '0').take(2))
-    }
-    var minuteStr by remember(initialMinute) {
-        mutableStateOf(initialMinute.toString().padStart(2, '0').take(2))
-    }
-    var secondStr by remember(initialSecond) {
-        mutableStateOf(initialSecond.toString().padStart(2, '0').take(2))
-    }
+    var hourStr by remember { mutableStateOf(initialHour.toString().padStart(2, '0')) }
+    var minuteStr by remember { mutableStateOf(initialMinute.toString().padStart(2, '0')) }
+    var secondStr by remember { mutableStateOf(initialSecond.toString().padStart(2, '0')) }
 
     val hour = hourStr.toIntOrNull() ?: 0
     val minute = minuteStr.toIntOrNull() ?: 0
     val second = secondStr.toIntOrNull() ?: 0
-
-    val isValid = hour in 0..99 && minute in 0..59 && second in 0..59 &&
-            hourStr.isNotBlank() && minuteStr.isNotBlank() && secondStr.isNotBlank()
+    val isValid = hour in 0..99 && minute in 0..59 && second in 0..59
 
     Surface(modifier = Modifier.fillMaxSize(), color = Color.White) {
-        Box(modifier = Modifier.fillMaxSize()) {
-            Column(
+        Column(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(horizontal = 24.dp, vertical = 16.dp),
+            horizontalAlignment = Alignment.CenterHorizontally
+        ) {
+            Row(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .padding(horizontal = 24.dp, vertical = 16.dp),
-                horizontalAlignment = Alignment.CenterHorizontally
+                    .padding(top = 20.dp, start = 11.dp),
+                verticalAlignment = Alignment.CenterVertically
             ) {
-                Row(
+                Icon(
+                    painter = painterResource(id = R.drawable.ic_left_arrow),
+                    contentDescription = "뒤로가기",
                     modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(top = 20.dp, start = 11.dp),
-                    verticalAlignment = Alignment.CenterVertically
-                ) {
-                    Icon(
-                        painter = painterResource(id = R.drawable.ic_left_arrow),
-                        contentDescription = "뒤로가기",
+                        .size(28.dp)
+                        .clickable { navController?.popBackStack() }
+                )
+            }
+
+            Spacer(modifier = Modifier.height(24.dp))
+            Text(
+                text = "\"$timerTitle\" 타이머를 설정하시는군요!\n오늘 공부 목표 시간을 설정해보세요!",
+                fontSize = 14.sp,
+                color = Color.DarkGray,
+                textAlign = TextAlign.Center,
+                fontWeight = FontWeight.Bold
+            )
+
+            Spacer(modifier = Modifier.height(28.dp))
+
+            // ✅ 색상 선택
+            val colors = listOf(
+                Color(0xFFB8E9BB), Color(0xFFFFDB86), Color(0xFFFF8686),
+                Color(0xFFF9C0EB), Color(0xFFD2ACAC), Color(0xFFD9D9D9), Color(0xFFAECDE5)
+            )
+            Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+                colors.forEach { color ->
+                    Box(
                         modifier = Modifier
-                            .size(28.dp)
-                            .clickable { navController?.popBackStack() }
-                    )
-                }
-
-                Spacer(modifier = Modifier.height(24.dp))
-                Text(
-                    text = "\"$timerTitle\" 타이머를 설정하시는군요!\n오늘 공부 목표 시간을 설정해보세요!",
-                    fontSize = 14.sp,
-                    color = Color.DarkGray,
-                    lineHeight = 20.sp,
-                    textAlign = TextAlign.Center,
-                    modifier = Modifier.fillMaxWidth(),
-                    fontWeight = FontWeight.Bold
-                )
-
-                Spacer(modifier = Modifier.height(28.dp))
-
-                Text("타이머 색상", fontWeight = FontWeight.Bold, fontSize = 16.sp)
-                Spacer(modifier = Modifier.height(12.dp))
-                val colors = listOf(
-                    Color(0xFFB8E9BB), Color(0xFFFFDB86), Color(0xFFFF8686),
-                    Color(0xFFF9C0EB), Color(0xFFD2ACAC), Color(0xFFD9D9D9), Color(0xFFAECDE5)
-                )
-                Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
-                    colors.forEach { color ->
-                        Box(
-                            modifier = Modifier
-                                .size(27.dp, 26.dp)
-                                .background(color, RoundedCornerShape(8.dp))
-                                .border(
-                                    width = if (selectedColor == color) 3.dp else 0.dp,
-                                    color = if (selectedColor == color) Color.Black else Color.Transparent,
-                                    shape = RoundedCornerShape(8.dp)
-                                )
-                                .clickable { selectedColor = color }
-                        )
-                    }
-                }
-
-                Spacer(modifier = Modifier.height(32.dp))
-
-                Text("타이머 이름", fontWeight = FontWeight.Bold, fontSize = 16.sp)
-                Spacer(modifier = Modifier.height(8.dp))
-                OutlinedTextField(
-                    value = timerTitle,
-                    onValueChange = { timerTitle = it },
-                    shape = RoundedCornerShape(30.dp),
-                    singleLine = true,
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .height(56.dp)
-                        .background(Color(0xFFF0F0F0), RoundedCornerShape(30.dp)),
-                    textStyle = TextStyle(fontSize = 16.sp, color = Color.Black),
-                    placeholder = { Text("타이머 이름", color = Color.Gray, fontSize = 16.sp) },
-                    keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Text),
-                    colors = TextFieldDefaults.colors(
-                        unfocusedContainerColor = Color.Transparent,
-                        focusedContainerColor = Color.Transparent,
-                        unfocusedIndicatorColor = Color.Transparent,
-                        focusedIndicatorColor = Color.Transparent
-                    )
-                )
-
-                Spacer(modifier = Modifier.height(32.dp))
-
-                Text("시간 설정", fontWeight = FontWeight.Bold, fontSize = 16.sp)
-                Spacer(modifier = Modifier.height(12.dp))
-
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.Center,
-                    verticalAlignment = Alignment.CenterVertically
-                ) {
-                    TimeUnitField(
-                        value = hourStr,
-                        onValueChange = { hourStr = it },
-                        maxLength = 2,
-                        maxValue = 99
-                    )
-                    Spacer(modifier = Modifier.width(8.dp))
-                    Text(":", fontSize = 28.sp, fontWeight = FontWeight.Bold)
-                    Spacer(modifier = Modifier.width(8.dp))
-                    TimeUnitField(
-                        value = minuteStr,
-                        onValueChange = { minuteStr = it },
-                        maxLength = 2,
-                        maxValue = 59
-                    )
-                    Spacer(modifier = Modifier.width(8.dp))
-                    Text(":", fontSize = 28.sp, fontWeight = FontWeight.Bold)
-                    Spacer(modifier = Modifier.width(8.dp))
-                    TimeUnitField(
-                        value = secondStr,
-                        onValueChange = { secondStr = it },
-                        maxLength = 2,
-                        maxValue = 59
-                    )
-                }
-
-                Spacer(modifier = Modifier.height(30.dp))
-                Box(
-                    modifier = Modifier
-                        .fillMaxSize()
-                        .padding(bottom = 261.dp, end = 16.dp),
-                    contentAlignment = Alignment.BottomEnd
-                ) {
-                    Surface(
-                        modifier = Modifier
-                            .size(77.dp, 41.dp)
-                            .clickable(enabled = isValid) {
-                                val safeTitle = timerTitle.ifBlank { "기본 타이머" }
-                                val encodedTitle = URLEncoder.encode(safeTitle, "UTF-8")
-                                val colorValue = selectedColor?.value?.toString() ?: "0"
-
-                                val updatedTimer = TimerItemData(
-                                    id = timerId ?: UUID.randomUUID().toString(),
-                                    title = safeTitle,
-                                    color = selectedColor ?: Color(0xFFD9D9D9),
-                                    hour = hour,
-                                    minute = minute,
-                                    second = second
-                                )
-
-                                timerViewModel.updateTimer(updatedTimer) // ✅ ViewModel 업데이트 연결
-
-                                navController?.navigate(
-                                    "timer?title=$encodedTitle&color=$colorValue&hour=$hour&minute=$minute&second=$second"
-                                ) {
-                                    popUpTo("timerSetting") { inclusive = true }
-                                }
-                            },
-                        shape = RoundedCornerShape(8.dp),
-                        color = if (isValid) Color(0xFFF0F0F0) else Color(0xFFE0E0E0)
-                    ) {
-                        Box(contentAlignment = Alignment.Center) {
-                            Icon(
-                                painter = painterResource(id = R.drawable.ic_confirm_check),
-                                contentDescription = "완료",
-                                tint = if (isValid) Color.Unspecified else Color.Gray,
-                                modifier = Modifier.size(48.dp)
+                            .size(27.dp, 26.dp)
+                            .background(color, RoundedCornerShape(8.dp))
+                            .border(
+                                width = if (selectedColor == color) 3.dp else 0.dp,
+                                color = if (selectedColor == color) Color.Black else Color.Transparent,
+                                shape = RoundedCornerShape(8.dp)
                             )
-                        }
+                            .clickable { selectedColor = color }
+                    )
+                }
+            }
+
+            Spacer(modifier = Modifier.height(32.dp))
+            Text("타이머 이름", fontWeight = FontWeight.Bold, fontSize = 16.sp)
+            Spacer(modifier = Modifier.height(14.dp))
+            OutlinedTextField(
+                value = timerTitle,
+                onValueChange = { timerTitle = it },
+                shape = RoundedCornerShape(30.dp),
+                singleLine = true,
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .height(56.dp)
+                    .background(Color(0xFFF0F0F0), RoundedCornerShape(30.dp)),
+                textStyle = TextStyle(fontSize = 16.sp, color = Color.Black),
+                placeholder = { Text("타이머 이름", color = Color.Gray, fontSize = 16.sp) },
+                keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Text),
+                colors = TextFieldDefaults.colors(
+                    unfocusedContainerColor = Color.Transparent,
+                    focusedContainerColor = Color.Transparent,
+                    unfocusedIndicatorColor = Color.Transparent,
+                    focusedIndicatorColor = Color.Transparent
+                )
+            )
+
+            Spacer(modifier = Modifier.height(32.dp))
+            Text("시간 설정", fontWeight = FontWeight.Bold, fontSize = 16.sp)
+            Spacer(modifier = Modifier.height(12.dp))
+            Row(
+                horizontalArrangement = Arrangement.Center,
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                TimeUnitField(
+                    value = hourStr,
+                    onValueChange = { hourStr = it },
+                    maxLength = 2,
+                    maxValue = 99
+                )
+                Spacer(modifier = Modifier.width(8.dp))
+                Text(":", fontSize = 28.sp)
+                Spacer(modifier = Modifier.width(8.dp))
+                TimeUnitField(
+                    value = minuteStr,
+                    onValueChange = { minuteStr = it },
+                    maxLength = 2,
+                    maxValue = 59
+                )
+                Spacer(modifier = Modifier.width(8.dp))
+                Text(":", fontSize = 28.sp)
+                Spacer(modifier = Modifier.width(8.dp))
+                TimeUnitField(
+                    value = secondStr,
+                    onValueChange = { secondStr = it },
+                    maxLength = 2,
+                    maxValue = 59
+                )
+            }
+
+            Spacer(modifier = Modifier.height(30.dp))
+            Box(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(end = 16.dp),
+                contentAlignment = Alignment.CenterEnd
+            ) {
+                Surface(
+                    modifier = Modifier
+                        .size(77.dp, 41.dp)
+                        .clickable(enabled = isValid) {
+                            val safeTitle = timerTitle.ifBlank { "기본 타이머" }
+                            val encodedTitle = URLEncoder.encode(safeTitle, "UTF-8")
+                            val colorValue = selectedColor?.value?.toString() ?: "0"
+
+                            val updatedTimer = TimerItemData(
+                                id = timerId ?: UUID.randomUUID().toString(),
+                                title = safeTitle,
+                                color = selectedColor ?: Color(0xFFD9D9D9),
+                                hour = hour,
+                                minute = minute,
+                                second = second
+                            )
+                            timerViewModel.updateTimer(updatedTimer) // ✅ ViewModel 업데이트
+
+                            navController?.navigate(
+                                "timer?title=$encodedTitle&color=$colorValue&hour=$hour&minute=$minute&second=$second"
+                            ) {
+                                popUpTo("timerSetting") { inclusive = true }
+                            }
+                        },
+                    shape = RoundedCornerShape(8.dp),
+                    color = if (isValid) Color(0xFFF0F0F0) else Color(0xFFE0E0E0)
+                ) {
+                    Box(contentAlignment = Alignment.Center) {
+                        Icon(
+                            painter = painterResource(id = R.drawable.ic_confirm_check),
+                            contentDescription = "완료",
+                            tint = if (isValid) Color.Unspecified else Color.Gray,
+                            modifier = Modifier.size(48.dp)
+                        )
                     }
                 }
             }
