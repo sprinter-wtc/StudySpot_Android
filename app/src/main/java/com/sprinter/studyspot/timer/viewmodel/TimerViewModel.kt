@@ -12,8 +12,8 @@ class TimerViewModel : ViewModel() {
         _timers.add(timer)
     }
 
-    fun deleteTimer(title: String) {
-        _timers.removeAll { it.title == title }
+    fun deleteTimer(id: String) {
+        _timers.removeAll { it.id == id }
     }
 
     fun updateTimer(updated: TimerItemData) {

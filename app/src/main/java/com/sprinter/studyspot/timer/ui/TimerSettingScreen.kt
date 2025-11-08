@@ -210,7 +210,9 @@ fun TimerSettingScreen(
                     .background(Color(0xFFF0F0F0), RoundedCornerShape(30.dp)),
                 textStyle = TextStyle(fontSize = 16.sp, color = Color.Black),
                 placeholder = { Text("타이머 이름", color = Color.Gray, fontSize = 16.sp) },
-                keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Text),
+                keyboardOptions = KeyboardOptions.Default.copy(
+                    keyboardType = KeyboardType.Text, // 한글/영문 둘 다 가능
+                ),
                 colors = TextFieldDefaults.colors(
                     unfocusedContainerColor = Color.Transparent,
                     focusedContainerColor = Color.Transparent,
