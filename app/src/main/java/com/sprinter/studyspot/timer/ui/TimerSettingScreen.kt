@@ -45,7 +45,10 @@ import androidx.compose.ui.unit.sp
 import androidx.navigation.NavController
 import androidx.navigation.compose.rememberNavController
 import com.sprinter.studyspot.R
+import com.sprinter.studyspot.timer.ui.component.TimerItemData
+import com.sprinter.studyspot.timer.viewmodel.TimerViewModel
 import java.net.URLEncoder
+import java.util.UUID
 
 @Composable
 private fun TimeUnitField(
@@ -135,29 +138,25 @@ private fun TimeUnitField(
 @Composable
 fun TimerSettingScreen(
     navController: NavController? = null,
+    timerViewModel: TimerViewModel, // ✅ ViewModel 주입
     initialTitle: String = "자바스크립트",
     initialHour: Int = 0,
     initialMinute: Int = 0,
     initialSecond: Int = 0,
-    initialColor: Color? = null
+    initialColor: Color? = null,
+    timerId: String? = null // ✅ id 전달받을 수 있도록 추가
 ) {
     var selectedColor by remember { mutableStateOf<Color?>(initialColor) }
     var timerTitle by remember { mutableStateOf(initialTitle) }
 
     var hourStr by remember(initialHour) {
-        mutableStateOf(
-            initialHour.toString().padStart(2, '0').take(2)
-        )
+        mutableStateOf(initialHour.toString().padStart(2, '0').take(2))
     }
     var minuteStr by remember(initialMinute) {
-        mutableStateOf(
-            initialMinute.toString().padStart(2, '0').take(2)
-        )
+        mutableStateOf(initialMinute.toString().padStart(2, '0').take(2))
     }
     var secondStr by remember(initialSecond) {
-        mutableStateOf(
-            initialSecond.toString().padStart(2, '0').take(2)
-        )
+        mutableStateOf(initialSecond.toString().padStart(2, '0').take(2))
     }
 
     val hour = hourStr.toIntOrNull() ?: 0
@@ -284,6 +283,7 @@ fun TimerSettingScreen(
                         maxValue = 59
                     )
                 }
+
                 Spacer(modifier = Modifier.height(30.dp))
                 Box(
                     modifier = Modifier
@@ -298,6 +298,18 @@ fun TimerSettingScreen(
                                 val safeTitle = timerTitle.ifBlank { "기본 타이머" }
                                 val encodedTitle = URLEncoder.encode(safeTitle, "UTF-8")
                                 val colorValue = selectedColor?.value?.toString() ?: "0"
+
+                                val updatedTimer = TimerItemData(
+                                    id = timerId ?: UUID.randomUUID().toString(),
+                                    title = safeTitle,
+                                    color = selectedColor ?: Color(0xFFD9D9D9),
+                                    hour = hour,
+                                    minute = minute,
+                                    second = second
+                                )
+
+                                timerViewModel.updateTimer(updatedTimer) // ✅ ViewModel 업데이트 연결
+
                                 navController?.navigate(
                                     "timer?title=$encodedTitle&color=$colorValue&hour=$hour&minute=$minute&second=$second"
                                 ) {
@@ -325,5 +337,6 @@ fun TimerSettingScreen(
 @Preview(showBackground = true)
 @Composable
 fun TimerSettingPreview() {
-    TimerSettingScreen(navController = rememberNavController())
+    val vm = TimerViewModel()
+    TimerSettingScreen(navController = rememberNavController(), timerViewModel = vm)
 }

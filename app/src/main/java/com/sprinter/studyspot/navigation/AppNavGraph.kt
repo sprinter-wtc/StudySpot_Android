@@ -1,16 +1,22 @@
-// navigation/AppNavGraph.kt
 package com.sprinter.studyspot.navigation
 
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.graphics.Color
-import androidx.navigation.*
+import androidx.lifecycle.viewmodel.compose.viewModel
+import androidx.navigation.NavHostController
+import androidx.navigation.NavType
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
+import androidx.navigation.navArgument
 import com.sprinter.studyspot.timer.ui.TimerScreen
 import com.sprinter.studyspot.timer.ui.TimerSettingScreen
+import com.sprinter.studyspot.timer.viewmodel.TimerViewModel
 
 @Composable
 fun AppNavGraph(navController: NavHostController) {
+    // ✅ NavGraph 전역에서 공유되는 ViewModel 인스턴스
+    val timerViewModel: TimerViewModel = viewModel()
+
     NavHost(
         navController = navController,
         startDestination = "timer"
@@ -34,6 +40,7 @@ fun AppNavGraph(navController: NavHostController) {
 
             TimerScreen(
                 navController = navController,
+                timerViewModel = timerViewModel, // ✅ 공유 ViewModel 전달
                 colorValue = colorValue,
                 title = title,
                 hour = hour,
@@ -46,6 +53,7 @@ fun AppNavGraph(navController: NavHostController) {
         composable(
             route = "timerSetting?title={title}&color={color}&hour={hour}&minute={minute}&second={second}",
             arguments = listOf(
+                navArgument("id") { type = NavType.StringType; defaultValue = "" },
                 navArgument("title") { type = NavType.StringType; defaultValue = "자바스크립트" },
                 navArgument("color") { type = NavType.StringType; defaultValue = "0" },
                 navArgument("hour") { type = NavType.IntType; defaultValue = 0 },
@@ -62,11 +70,16 @@ fun AppNavGraph(navController: NavHostController) {
             val initialColor = if (colorValue == "0" || colorValue.isBlank()) {
                 null
             } else {
-                try { Color(colorValue.toULong()) } catch (e: Exception) { null }
+                try {
+                    Color(colorValue.toULong())
+                } catch (e: Exception) {
+                    null
+                }
             }
 
             TimerSettingScreen(
                 navController = navController,
+                timerViewModel = timerViewModel, // ✅ 동일 ViewModel 전달
                 initialTitle = title,
                 initialHour = hour,
                 initialMinute = minute,
