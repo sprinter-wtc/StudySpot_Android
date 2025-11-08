@@ -255,7 +255,7 @@ fun TimerSettingScreen(
                 Box(
                     modifier = Modifier
                         .fillMaxSize()
-                        .padding(bottom = 301.dp, end = 16.dp),
+                        .padding(bottom = 281.dp, end = 16.dp),
                     contentAlignment = Alignment.BottomEnd
                 ) {
                     Surface(

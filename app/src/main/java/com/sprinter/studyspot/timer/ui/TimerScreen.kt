@@ -2,8 +2,10 @@
 package com.sprinter.studyspot.timer.ui
 
 import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.*
 import androidx.compose.material3.TabRowDefaults.tabIndicatorOffset
@@ -19,10 +21,13 @@ import androidx.compose.ui.tooling.preview.Devices
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.NavController
 import androidx.navigation.compose.rememberNavController
 import com.sprinter.studyspot.R
-import com.sprinter.studyspot.timer.ui.component.StudyItem
+import com.sprinter.studyspot.timer.ui.component.SwipeableStudyItem
+import com.sprinter.studyspot.timer.ui.component.TimerItemData
+import com.sprinter.studyspot.timer.viewmodel.TimerViewModel
 import kotlinx.coroutines.delay
 import java.net.URLEncoder
 
@@ -36,6 +41,9 @@ fun TimerScreen(
     second: Int = 0,
     modifier: Modifier = Modifier
 ) {
+    val timerViewModel: TimerViewModel = viewModel()
+    val timerList by remember { derivedStateOf { timerViewModel.timers } }
+
     val configuration = LocalConfiguration.current
     val screenWidth = configuration.screenWidthDp.dp
 
@@ -109,7 +117,9 @@ fun TimerScreen(
                         selectedTabIndex = selectedTab,
                         containerColor = Color.Transparent,
                         divider = { },
-                        modifier = Modifier.fillMaxWidth().height(48.dp),
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .height(48.dp),
                         indicator = { tabPositions ->
                             Box(
                                 modifier = Modifier
@@ -143,28 +153,49 @@ fun TimerScreen(
                 Spacer(modifier = Modifier.height(16.dp))
 
                 LazyColumn(modifier = Modifier.weight(1f)) {
-                    item {
-                        StudyItem(
-                            color = selectedColor,
-                            title = selectedTitle,
-                            time = formattedTime,
-                            onClick = {
-                                val encodedTitle = URLEncoder.encode(selectedTitle, "UTF-8")
-                                val colorValueStr = selectedColor.value.toString()
+                    items(timerList) { timer ->
+                        SwipeableStudyItem(
+                            color = timer.color,
+                            title = timer.title,
+                            time = String.format(
+                                "%02d:%02d:%02d",
+                                timer.hour,
+                                timer.minute,
+                                timer.second
+                            ),
+                            onEdit = {
+                                val encodedTitle = URLEncoder.encode(timer.title, "UTF-8")
+                                val colorValueStr = timer.color.value.toString()
                                 navController.navigate(
-                                    "timerSetting?title=$encodedTitle&color=$colorValueStr&hour=$hour&minute=$minute&second=$second"
+                                    "timerSetting?title=$encodedTitle&color=$colorValueStr&hour=${timer.hour}&minute=${timer.minute}&second=${timer.second}"
+                                )
+                            },
+                            onDelete = { timerViewModel.deleteTimer(timer.title) },
+                            onClick = {
+                                val encodedTitle = URLEncoder.encode(timer.title, "UTF-8")
+                                val colorValueStr = timer.color.value.toString()
+                                navController.navigate(
+                                    "timerSetting?title=$encodedTitle&color=$colorValueStr&hour=${timer.hour}&minute=${timer.minute}&second=${timer.second}"
                                 )
                             }
                         )
 
                         Spacer(modifier = Modifier.height(8.dp))
+                    }
 
+                    // 추가 버튼
+                    item {
                         Row(
                             modifier = Modifier
                                 .fillMaxWidth()
                                 .height(48.dp)
                                 .padding(start = 28.dp, end = 16.dp, top = 8.dp)
-                                .clip(RoundedCornerShape(24.dp)),
+                                .clip(RoundedCornerShape(24.dp))
+                                .clickable {
+                                    timerViewModel.addTimer(
+                                        TimerItemData("새 타이머", Color(0xFFD9D9D9), 0, 0, 0)
+                                    )
+                                },
                             verticalAlignment = Alignment.CenterVertically
                         ) {
                             Icon(
