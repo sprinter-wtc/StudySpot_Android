@@ -1,17 +1,35 @@
 package com.sprinter.studyspot.timer.ui
 
 import androidx.compose.foundation.background
-import androidx.compose.foundation.clickable
-import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.aspectRatio
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.*
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Surface
+import androidx.compose.material3.Tab
+import androidx.compose.material3.TabRow
 import androidx.compose.material3.TabRowDefaults.tabIndicatorOffset
-import androidx.compose.runtime.*
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.derivedStateOf
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.res.painterResource
@@ -26,7 +44,6 @@ import com.sprinter.studyspot.R
 import com.sprinter.studyspot.timer.ui.component.SwipeableStudyItem
 import com.sprinter.studyspot.timer.ui.component.TimerItemData
 import com.sprinter.studyspot.timer.viewmodel.TimerViewModel
-import kotlinx.coroutines.delay
 import java.net.URLEncoder
 
 @Composable
@@ -64,13 +81,6 @@ fun TimerScreen(
     }
 
     val total = (hour * 3600L) + (minute * 60L) + second
-
-    LaunchedEffect(Unit) {
-        while (elapsed < total) {
-            delay(1000)
-            elapsed++
-        }
-    }
 
     val remainingSeconds = (total - elapsed).coerceAtLeast(0L)
     val h = remainingSeconds / 3600
@@ -122,14 +132,15 @@ fun TimerScreen(
                 }
             }
 
-            // ✅ 하단 흰색 영역
+// ✅ 하단 흰색 영역
             Surface(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .weight(0.55f), // 하단 비율
+                    .weight(0.55f),
                 color = Color.White
             ) {
                 Column {
+                    // 🔹 타이머 / 기록 탭 바
                     Row(
                         modifier = Modifier
                             .fillMaxWidth()
@@ -174,78 +185,76 @@ fun TimerScreen(
 
                     Spacer(modifier = Modifier.height(16.dp))
 
-                    LazyColumn(modifier = Modifier.weight(1f)) {
-                        items(timerList) { timer ->
-                            SwipeableStudyItem(
-                                color = timer.color,
-                                title = timer.title,
-                                time = String.format(
-                                    "%02d:%02d:%02d",
-                                    timer.hour,
-                                    timer.minute,
-                                    timer.second
-                                ),
-                                onEdit = {
-                                    val encodedTitle = URLEncoder.encode(timer.title, "UTF-8")
-                                    val colorValueStr = timer.color.value.toString()
-                                    navController.navigate(
-                                        "timerSetting?title=$encodedTitle&color=$colorValueStr&hour=${timer.hour}&minute=${timer.minute}&second=${timer.second}&id=${timer.id}"
-                                    )
-                                },
-                                onDelete = { timerViewModel.deleteTimer(timer.id) },
-                                onClick = {
-                                    val encodedTitle = URLEncoder.encode(timer.title, "UTF-8")
-                                    val colorValueStr = timer.color.value.toString()
-                                    navController.navigate(
-                                        "timerSetting?title=$encodedTitle&color=$colorValueStr&hour=${timer.hour}&minute=${timer.minute}&second=${timer.second}"
-                                    )
-                                }
-                            )
-                            Spacer(modifier = Modifier.height(8.dp))
-                        }
+                    // 🔹 리스트 + 아이콘 고정 부분
+                    Box(modifier = Modifier.fillMaxSize()) {
 
-                        // 추가 버튼
-                        item {
-                            Row(
-                                modifier = Modifier
-                                    .fillMaxWidth()
-                                    .height(48.dp)
-                                    .padding(start = 28.dp, end = 16.dp, top = 8.dp)
-                                    .clip(RoundedCornerShape(24.dp))
-                                    .clickable {
-                                        timerViewModel.addTimer(
-                                            TimerItemData(
-                                                id = java.util.UUID.randomUUID().toString(),
-                                                title = "새 타이머",
-                                                color = Color(0xFFD9D9D9),
-                                                hour = 0,
-                                                minute = 0,
-                                                second = 0
-                                            )
+                        LazyColumn(
+                            modifier = Modifier
+                                .fillMaxSize()
+                                .padding(bottom = 80.dp) // 아이콘 공간 확보
+                        ) {
+                            items(timerList) { timer ->
+                                SwipeableStudyItem(
+                                    color = timer.color,
+                                    title = timer.title,
+                                    time = String.format(
+                                        "%02d:%02d:%02d",
+                                        timer.hour,
+                                        timer.minute,
+                                        timer.second
+                                    ),
+                                    onEdit = {
+                                        val encodedTitle = URLEncoder.encode(timer.title, "UTF-8")
+                                        val colorValueStr = timer.color.value.toString()
+                                        navController.navigate(
+                                            "timerSetting?title=$encodedTitle&color=$colorValueStr&hour=${timer.hour}&minute=${timer.minute}&second=${timer.second}&id=${timer.id}"
                                         )
                                     },
-                                verticalAlignment = Alignment.CenterVertically
-                            ) {
-                                Icon(
-                                    painter = painterResource(id = R.drawable.ic_add_button),
-                                    contentDescription = "추가",
-                                    tint = Color.Unspecified,
-                                    modifier = Modifier.size(32.dp)
+                                    onDelete = { timerViewModel.deleteTimer(timer.id) },
+                                    onClick = {
+                                        val encodedTitle = URLEncoder.encode(timer.title, "UTF-8")
+                                        val colorValueStr = timer.color.value.toString()
+                                        navController.navigate(
+                                            "timerSetting?title=$encodedTitle&color=$colorValueStr&hour=${timer.hour}&minute=${timer.minute}&second=${timer.second}"
+                                        )
+                                    }
                                 )
-                                Spacer(Modifier.width(12.dp))
-                                Text(
-                                    "추가하기",
-                                    fontWeight = FontWeight.Medium,
-                                    fontSize = 16.sp,
-                                    color = Color(0xFF999999)
-                                )
+                                Spacer(modifier = Modifier.height(8.dp))
                             }
+                        }
+
+                        // 🔹 오른쪽 하단 고정 아이콘
+                        IconButton(
+                            onClick = {
+                                timerViewModel.addTimer(
+                                    TimerItemData(
+                                        id = java.util.UUID.randomUUID().toString(),
+                                        title = "새 타이머",
+                                        color = Color(0xFFD9D9D9),
+                                        hour = 0,
+                                        minute = 0,
+                                        second = 0
+                                    )
+                                )
+                            },
+                            modifier = Modifier
+                                .align(Alignment.BottomEnd)
+                                .padding(24.dp)
+                        ) {
+                            Icon(
+                                painter = painterResource(id = R.drawable.ic_add_button),
+                                contentDescription = "추가",
+                                tint = Color.Unspecified,
+                                modifier = Modifier.size(32.dp)
+                            )
                         }
                     }
 
                     Spacer(modifier = Modifier.height(24.dp))
                 }
             }
+
+
         }
     }
 }
