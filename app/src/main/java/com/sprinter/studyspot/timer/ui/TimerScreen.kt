@@ -41,6 +41,7 @@ import androidx.compose.ui.unit.sp
 import androidx.navigation.NavController
 import androidx.navigation.compose.rememberNavController
 import com.sprinter.studyspot.R
+import com.sprinter.studyspot.timer.ui.component.RecordItemCard
 import com.sprinter.studyspot.timer.ui.component.SwipeableStudyItem
 import com.sprinter.studyspot.timer.ui.component.TimerItemData
 import com.sprinter.studyspot.timer.viewmodel.TimerViewModel
@@ -87,7 +88,6 @@ fun TimerScreen(
     val s = remainingSeconds % 60
     val timeText = String.format("%02d:%02d:%02d", h, m, s)
 
-    // ✅ 전체 배경 완전 흰색 (상단 연분홍 제거)
     Surface(
         modifier = Modifier.fillMaxSize(),
         color = Color.Transparent
@@ -95,13 +95,13 @@ fun TimerScreen(
         Box(
             modifier = Modifier
                 .fillMaxSize()
-                .background(Color.White)  // ✅ 상단 StatusBar까지 완전히 흰색으로 덮음
+                .background(Color.White)
         ) {
             Column(
                 modifier = modifier.fillMaxSize(),
                 horizontalAlignment = Alignment.CenterHorizontally
             ) {
-                // ✅ 상단 회색 영역 (타이머 영역)
+                // ✅ 상단 타이머 영역
                 Box(
                     modifier = Modifier
                         .fillMaxWidth()
@@ -136,7 +136,7 @@ fun TimerScreen(
                     }
                 }
 
-                // ✅ 하단 흰색 영역
+                // ✅ 하단 영역 (탭 전환)
                 Surface(
                     modifier = Modifier
                         .fillMaxWidth()
@@ -144,7 +144,7 @@ fun TimerScreen(
                     color = Color.White
                 ) {
                     Column {
-                        // 🔹 타이머 / 기록 탭 바
+                        // 🔹 탭 바
                         Row(
                             modifier = Modifier
                                 .fillMaxWidth()
@@ -189,75 +189,109 @@ fun TimerScreen(
 
                         Spacer(modifier = Modifier.height(16.dp))
 
-                        // 🔹 리스트 + 아이콘 고정 부분
+                        // 🔹 탭 내용 분기
                         Box(modifier = Modifier.fillMaxSize()) {
-                            LazyColumn(
-                                modifier = Modifier
-                                    .fillMaxSize()
-                                    .padding(bottom = 80.dp)
-                            ) {
-                                items(timerList) { timer ->
-                                    SwipeableStudyItem(
-                                        color = timer.color,
-                                        title = timer.title,
-                                        time = String.format(
-                                            "%02d:%02d:%02d",
-                                            timer.hour,
-                                            timer.minute,
-                                            timer.second
-                                        ),
-                                        onEdit = {
-                                            val encodedTitle =
-                                                URLEncoder.encode(timer.title, "UTF-8")
-                                            val colorValueStr = timer.color.value.toString()
-                                            navController.navigate(
-                                                "timerSetting?title=$encodedTitle&color=$colorValueStr&hour=${timer.hour}&minute=${timer.minute}&second=${timer.second}&id=${timer.id}"
+                            if (selectedTab == 0) {
+                                // ✅ 타이머 탭
+                                LazyColumn(
+                                    modifier = Modifier
+                                        .fillMaxSize()
+                                        .padding(bottom = 80.dp)
+                                ) {
+                                    items(timerList) { timer ->
+                                        SwipeableStudyItem(
+                                            color = timer.color,
+                                            title = timer.title,
+                                            time = String.format(
+                                                "%02d:%02d:%02d",
+                                                timer.hour,
+                                                timer.minute,
+                                                timer.second
+                                            ),
+                                            onEdit = {
+                                                val encodedTitle =
+                                                    URLEncoder.encode(timer.title, "UTF-8")
+                                                val colorValueStr = timer.color.value.toString()
+                                                navController.navigate(
+                                                    "timerSetting?title=$encodedTitle&color=$colorValueStr&hour=${timer.hour}&minute=${timer.minute}&second=${timer.second}&id=${timer.id}"
+                                                )
+                                            },
+                                            onDelete = { timerViewModel.deleteTimer(timer.id) },
+                                            onClick = {
+                                                val encodedTitle =
+                                                    URLEncoder.encode(timer.title, "UTF-8")
+                                                val colorValueStr = timer.color.value.toString()
+                                                val total =
+                                                    timer.hour * 3600 + timer.minute * 60 + timer.second
+                                                navController.navigate(
+                                                    "timerRunning?title=$encodedTitle&color=$colorValueStr&total=$total"
+                                                )
+                                            }
+                                        )
+                                        Spacer(modifier = Modifier.height(8.dp))
+                                    }
+                                }
+
+                                // 추가 버튼
+                                IconButton(
+                                    onClick = {
+                                        timerViewModel.addTimer(
+                                            TimerItemData(
+                                                id = java.util.UUID.randomUUID().toString(),
+                                                title = "새 타이머",
+                                                color = Color(0xFFD9D9D9),
+                                                hour = 0,
+                                                minute = 0,
+                                                second = 0
                                             )
-                                        },
-                                        onDelete = { timerViewModel.deleteTimer(timer.id) },
-                                        onClick = {
-                                            val encodedTitle =
-                                                URLEncoder.encode(timer.title, "UTF-8")
-                                            val colorValueStr = timer.color.value.toString()
-                                            val total =
-                                                timer.hour * 3600 + timer.minute * 60 + timer.second
-                                            navController.navigate(
-                                                "timerRunning?title=$encodedTitle&color=$colorValueStr&total=$total"
-                                            )
-                                        }
+                                        )
+                                    },
+                                    modifier = Modifier
+                                        .align(Alignment.BottomEnd)
+                                        .padding(24.dp)
+                                ) {
+                                    Icon(
+                                        painter = painterResource(id = R.drawable.ic_add_button),
+                                        contentDescription = "추가",
+                                        tint = Color.Unspecified,
+                                        modifier = Modifier.size(32.dp)
                                     )
-                                    Spacer(modifier = Modifier.height(8.dp))
+                                }
+                            } else if (selectedTab == 1) {
+                                // ✅ 기록 탭
+                                LazyColumn(
+                                    modifier = Modifier
+                                        .fillMaxSize()
+                                        .padding(horizontal = 16.dp)
+                                ) {
+                                    item {
+                                        RecordItemCard(
+                                            color = Color(0xFFFFFFFF),
+                                            title = "전체 시간",
+                                            totalTime = "00:45",
+                                            dayCounts = mapOf(2 to 1, 3 to 3, 4 to 5)
+                                        )
+                                    }
+                                    item {
+                                        RecordItemCard(
+                                            color = Color(0xFFFF8686),
+                                            title = "자바스크립트",
+                                            totalTime = "00:45",
+                                            dayCounts = mapOf(1 to 2, 2 to 5, 3 to 6)
+                                        )
+                                    }
+                                    item {
+                                        RecordItemCard(
+                                            color = Color(0xFFFFE382),
+                                            title = "파이썬",
+                                            totalTime = "00:45",
+                                            dayCounts = mapOf(1 to 1, 3 to 1, 4 to 1)
+                                        )
+                                    }
                                 }
                             }
 
-                            // 🔹 오른쪽 하단 고정 아이콘
-                            IconButton(
-                                onClick = {
-                                    timerViewModel.addTimer(
-                                        TimerItemData(
-                                            id = java.util.UUID.randomUUID().toString(),
-                                            title = "새 타이머",
-                                            color = Color(0xFFD9D9D9),
-                                            hour = 0,
-                                            minute = 0,
-                                            second = 0
-                                        )
-                                    )
-                                },
-                                modifier = Modifier
-                                    .align(Alignment.BottomEnd)
-                                    .padding(24.dp)
-                            ) {
-                                Icon(
-                                    painter = painterResource(id = R.drawable.ic_add_button),
-                                    contentDescription = "추가",
-                                    tint = Color.Unspecified,
-                                    modifier = Modifier.size(32.dp)
-                                )
-                            }
                         }
-
-                        Spacer(modifier = Modifier.height(24.dp))
                     }
                 }
             }
@@ -268,8 +302,12 @@ fun TimerScreen(
 @Preview(showBackground = true, device = Devices.PIXEL_4)
 @Composable
 fun TimerScreenPreview() {
-    val vm = TimerViewModel()
+    val dummyViewModel = remember { TimerViewModel() }
+
     MaterialTheme {
-        TimerScreen(navController = rememberNavController(), timerViewModel = vm)
+        TimerScreen(
+            navController = rememberNavController(),
+            timerViewModel = dummyViewModel
+        )
     }
 }
