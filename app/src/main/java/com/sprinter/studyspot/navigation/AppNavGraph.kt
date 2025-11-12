@@ -17,20 +17,21 @@ import com.sprinter.studyspot.timer.ui.TimerScreen
 import com.sprinter.studyspot.timer.ui.TimerSettingScreen
 import com.sprinter.studyspot.timer.ui.component.BottomNavBar
 import com.sprinter.studyspot.timer.viewmodel.TimerViewModel
+import com.sprinter.studyspot.timer.ui.RecordDetailScreen // ✅ 추가
 
 @Composable
 fun AppNavGraph(navController: NavHostController) {
-    // ✅ NavGraph 전역에서 공유되는 ViewModel
     val timerViewModel: TimerViewModel = viewModel()
 
-    // ✅ 현재 라우트 감지 (BottomBar 표시 조건에 사용)
     val navBackStackEntry by navController.currentBackStackEntryAsState()
     val currentRoute = navBackStackEntry?.destination?.route ?: ""
 
     Scaffold(
         bottomBar = {
-            // ✅ TimerSetting 화면에서는 하단바 숨기기
-            if (!currentRoute.startsWith("timerSetting") && !currentRoute.startsWith("timerRunning")) {
+            if (!currentRoute.startsWith("timerSetting") &&
+                !currentRoute.startsWith("timerRunning") &&
+                !currentRoute.startsWith("recordDetail")
+            ) {
                 BottomNavBar(navController = navController, currentRoute = currentRoute)
             }
         }
@@ -40,7 +41,7 @@ fun AppNavGraph(navController: NavHostController) {
             startDestination = "timer",
             modifier = androidx.compose.ui.Modifier.padding(innerPadding)
         ) {
-            // 타이머 메인 화면
+            // ✅ 타이머 메인 화면
             composable(
                 route = "timer?title={title}&color={color}&hour={hour}&minute={minute}&second={second}",
                 arguments = listOf(
@@ -68,7 +69,7 @@ fun AppNavGraph(navController: NavHostController) {
                 )
             }
 
-            // 타이머 설정 화면
+            // ✅ 타이머 설정 화면
             composable(
                 route = "timerSetting?id={id}&title={title}&color={color}&hour={hour}&minute={minute}&second={second}",
                 arguments = listOf(
@@ -109,6 +110,7 @@ fun AppNavGraph(navController: NavHostController) {
                 )
             }
 
+            // ✅ 타이머 실행 화면
             composable(
                 route = "timerRunning?title={title}&color={color}&total={total}",
                 arguments = listOf(
@@ -134,6 +136,15 @@ fun AppNavGraph(navController: NavHostController) {
                     color = color,
                     totalSeconds = total
                 )
+            }
+
+            // ✅ 기록 상세 화면 추가
+            composable(
+                route = "recordDetail/{recordId}",
+                arguments = listOf(navArgument("recordId") { type = NavType.StringType })
+            ) { backStackEntry ->
+                val recordId = backStackEntry.arguments?.getString("recordId") ?: ""
+                RecordDetailScreen(navController = navController, recordId = recordId)
             }
         }
     }
