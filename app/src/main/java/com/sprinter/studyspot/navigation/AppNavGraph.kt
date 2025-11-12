@@ -138,14 +138,29 @@ fun AppNavGraph(navController: NavHostController) {
                 )
             }
 
-            // ✅ 기록 상세 화면 추가
+            // ✅ 기록 상세 화면
             composable(
-                route = "recordDetail/{recordId}",
-                arguments = listOf(navArgument("recordId") { type = NavType.StringType })
+                route = "recordDetail/{recordId}?title={title}&color={color}",
+                arguments = listOf(
+                    navArgument("recordId") { type = NavType.StringType },
+                    navArgument("title") { type = NavType.StringType; defaultValue = "" },
+                    navArgument("color") { type = NavType.LongType; defaultValue = 0xFFFFFFFF }
+                )
             ) { backStackEntry ->
                 val recordId = backStackEntry.arguments?.getString("recordId") ?: ""
-                RecordDetailScreen(navController = navController, recordId = recordId)
+                val title = backStackEntry.arguments?.getString("title") ?: ""
+                val colorValue = backStackEntry.arguments?.getLong("color") ?: 0xFFFFFFFF
+                val color = Color(colorValue)
+
+                RecordDetailScreen(
+                    navController = navController,
+                    recordId = recordId,
+                    title = title,
+                    color = color,
+                    timerViewModel = timerViewModel // ✅ ViewModel 전달
+                )
             }
+
         }
     }
 }

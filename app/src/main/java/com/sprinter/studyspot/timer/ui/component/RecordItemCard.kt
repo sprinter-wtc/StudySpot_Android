@@ -1,7 +1,17 @@
 package com.sprinter.studyspot.timer.ui.component
 
 import androidx.compose.foundation.background
-import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
@@ -10,18 +20,19 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import kotlin.math.min
 
 @Composable
 fun RecordItemCard(
     color: Color = Color(0xFF8BC34A), // 타이머 색상 (왼쪽 원)
     title: String,
     totalTime: String,
-    dayCounts: Map<Int, Int> // 요일별 학습 횟수
+    dayCounts: Map<Int, Int>, // 요일별 학습 횟수
+    onClick: (() -> Unit)? = null
 ) {
     // 최대 횟수 대비 비율 계산
     val maxCount = (dayCounts.values.maxOrNull() ?: 1).coerceAtLeast(1)
@@ -34,17 +45,28 @@ fun RecordItemCard(
         Color(0xFF388E3C)  // 진한 녹색
     )
 
+    // ✅ 반응형 기기 크기 계산
+    val configuration = LocalConfiguration.current
+    val screenWidth = configuration.screenWidthDp.dp
+    val screenHeight = configuration.screenHeightDp.dp
+
+    // 화면 비율 기반으로 크기 조정
+    val cardPadding = (screenWidth.value * 0.04f).dp.coerceIn(12.dp, 24.dp)
+    val boxHeight = (screenHeight.value * 0.085f).dp.coerceAtLeast(60.dp)
+    val boxPadding = (screenWidth.value * 0.04f).dp.coerceIn(12.dp, 24.dp)
+
     Surface(
         modifier = Modifier
             .fillMaxWidth()
-            .padding(vertical = 6.dp),
+            .padding(vertical = 6.dp)
+            .clickable(enabled = onClick != null) { onClick?.invoke() },
         shape = RoundedCornerShape(12.dp),
         color = Color(0xFFF5F5F5)
     ) {
         Box(
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(16.dp)
+                .padding(cardPadding)
         ) {
             // ✅ 왼쪽: 타이틀 + 요일
             Column(
@@ -103,13 +125,13 @@ fun RecordItemCard(
                 }
             }
 
-            // ✅ 오른쪽: 중앙 정렬된 타이머 박스
+            // ✅ 오른쪽: 중앙 정렬된 타이머 박스 (반응형)
             Box(
                 modifier = Modifier
                     .align(Alignment.CenterEnd)
-                    .height(74.dp)
+                    .height(boxHeight)
                     .background(Color(0xFFE0E0E0), RoundedCornerShape(8.dp))
-                    .padding(horizontal = 16.dp),
+                    .padding(horizontal = boxPadding),
                 contentAlignment = Alignment.Center
             ) {
                 Text(
