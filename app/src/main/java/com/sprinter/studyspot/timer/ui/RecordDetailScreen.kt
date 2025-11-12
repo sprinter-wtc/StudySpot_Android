@@ -1,5 +1,6 @@
 package com.sprinter.studyspot.timer.ui
 
+import android.R.attr.firstDayOfWeek
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -58,32 +59,33 @@ fun RecordDetailScreen(
         LocalDate.of(2025, 11, 19)
     )
 
-    // 달력 계산
-    var firstDayOfWeek: Int
-    var daysInMonth: Int
-    var studyDaySet: Set<Int>
+// ✅ 달력 계산 (recomposition 시 불필요 연산 방지)
+    val isPreviewMode = LocalInspectionMode.current
 
-    if (monthState == null) {
-        firstDayOfWeek = 0
-        daysInMonth = 30
-        studyDaySet = setOf(4, 6, 12, 13, 19)
-    } else {
-        val ym = monthState.value
-        daysInMonth = ym.lengthOfMonth()
-        firstDayOfWeek = when (ym.atDay(1).dayOfWeek.value) {
-            1 -> 0; 2 -> 1; 3 -> 2; 4 -> 3; 5 -> 4; 6 -> 5; 7 -> 6
-            else -> 0
-        }
-        studyDaySet = runtimeStudyDates
+    val ym = remember(monthState?.value) {
+        monthState?.value ?: YearMonth.now()
+    }
+
+    val daysInMonth = remember(ym) { ym.lengthOfMonth() }
+
+    val firstDayOfWeek = remember(ym) {
+        (ym.atDay(1).dayOfWeek.value + 6) % 7 // 월요일=0, 일요일=6
+    }
+
+    val studyDaySet = remember(ym) {
+        if (isPreviewMode) setOf(4, 6, 12, 13, 19)
+        else runtimeStudyDates
             .filter { it.year == ym.year && it.monthValue == ym.monthValue }
             .map { it.dayOfMonth }
             .toSet()
     }
 
-    val gridCells = buildList<Int?> {
-        repeat(firstDayOfWeek) { add(null) }
-        for (d in 1..daysInMonth) add(d)
-        while (size < 35) add(null)
+    val gridCells = remember(ym, firstDayOfWeek) {
+        buildList<Int?> {
+            repeat(firstDayOfWeek) { add(null) }
+            for (d in 1..daysInMonth) add(d)
+            while (size < 35) add(null)
+        }
     }
 
     var selectedDay by remember {
