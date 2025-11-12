@@ -7,5 +7,5 @@ data class RecordData(
     val title: String,
     val color: Color,
     val totalTime: String,
-    val dayCounts: Map<Int, Int>
+    val dayCounts: Map<Int, Int>,
 )
