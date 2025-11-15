@@ -54,6 +54,9 @@ dependencies {
     // 네비게이션 바를 위한 의존성 추가
     implementation("androidx.navigation:navigation-compose:2.8.3")
 
+    // Test를 위한 JUnit 의존성 추가
+    testImplementation("junit:junit:4.13.2")
+
     testImplementation(libs.junit)
     androidTestImplementation(libs.androidx.junit)
     androidTestImplementation(libs.androidx.espresso.core)
