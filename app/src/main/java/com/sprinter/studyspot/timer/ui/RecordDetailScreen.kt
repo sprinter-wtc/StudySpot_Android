@@ -1,6 +1,7 @@
 package com.sprinter.studyspot.timer.ui
 
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.CircleShape
@@ -78,7 +79,7 @@ fun RecordDetailScreen(
             IconButton(onClick = { navController.popBackStack() }) {
                 Icon(
                     painter = painterResource(id = R.drawable.ic_left_arrow),
-                    contentDescription = "Back",
+                    contentDescription = "뒤로가기",
                     tint = Color.Unspecified
                 )
             }
@@ -256,6 +257,15 @@ fun RecordDetailScreen(
                                 .size(33.dp)
                                 .clip(CircleShape)
                                 .background(color = recordColor)
+                                .then(
+                                    if (recordColor == Color.White)
+                                        Modifier.border(
+                                            width = 2.dp,
+                                            color = Color.LightGray,
+                                            shape = CircleShape
+                                        )
+                                    else Modifier
+                                )
                         )
                         Spacer(modifier = Modifier.width(8.dp))
                         Text(recordTitle, fontSize = 16.sp, fontWeight = FontWeight.SemiBold)

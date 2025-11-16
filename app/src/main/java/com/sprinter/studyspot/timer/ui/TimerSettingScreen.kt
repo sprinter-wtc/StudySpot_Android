@@ -123,15 +123,21 @@ private fun TimeUnitField(
 fun TimerSettingScreen(
     navController: NavController? = null,
     timerViewModel: TimerViewModel,
-    initialTitle: String = "자바스크립트",
+    initialTitle: String = "새 타이머",
     initialHour: Int = 0,
     initialMinute: Int = 0,
     initialSecond: Int = 0,
     initialColor: Color? = null,
     timerId: String? = null
 ) {
+    val decodedTitle = try {
+        java.net.URLDecoder.decode(initialTitle, "UTF-8")
+    } catch (e: Exception) {
+        initialTitle
+    }
+
     var selectedColor by remember { mutableStateOf<Color?>(initialColor) }
-    var timerTitle by remember { mutableStateOf(initialTitle) }
+    var timerTitle by remember { mutableStateOf(decodedTitle) }
 
     var hourStr by remember { mutableStateOf(initialHour.toString().padStart(2, '0')) }
     var minuteStr by remember { mutableStateOf(initialMinute.toString().padStart(2, '0')) }
