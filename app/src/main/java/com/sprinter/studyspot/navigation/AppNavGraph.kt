@@ -18,6 +18,8 @@ import com.sprinter.studyspot.timer.ui.TimerSettingScreen
 import com.sprinter.studyspot.timer.ui.component.BottomNavBar
 import com.sprinter.studyspot.timer.viewmodel.TimerViewModel
 import com.sprinter.studyspot.timer.ui.RecordDetailScreen // ✅ 추가
+import java.net.URLDecoder
+import java.nio.charset.StandardCharsets
 
 @Composable
 fun AppNavGraph(navController: NavHostController) {
@@ -119,7 +121,8 @@ fun AppNavGraph(navController: NavHostController) {
                     navArgument("total") { type = NavType.LongType; defaultValue = 0L }
                 )
             ) { backStackEntry ->
-                val title = backStackEntry.arguments?.getString("title") ?: ""
+                val rawTitle = backStackEntry.arguments?.getString("title") ?: "기본 타이머"
+                val title = URLDecoder.decode(rawTitle, StandardCharsets.UTF_8.toString())
                 val colorValue = backStackEntry.arguments?.getString("color") ?: "0"
                 val total = backStackEntry.arguments?.getLong("total") ?: 0L
 
@@ -138,29 +141,39 @@ fun AppNavGraph(navController: NavHostController) {
                 )
             }
 
-            // ✅ 기록 상세 화면
+// ✅ 기록 상세 화면
             composable(
                 route = "recordDetail/{recordId}?title={title}&color={color}",
                 arguments = listOf(
                     navArgument("recordId") { type = NavType.StringType },
                     navArgument("title") { type = NavType.StringType; defaultValue = "" },
-                    navArgument("color") { type = NavType.LongType; defaultValue = 0xFFFFFFFF }
+                    navArgument("color") { type = NavType.StringType; defaultValue = "0" } // ← 수정됨
                 )
             ) { backStackEntry ->
+
                 val recordId = backStackEntry.arguments?.getString("recordId") ?: ""
-                val title = backStackEntry.arguments?.getString("title") ?: ""
-                val colorValue = backStackEntry.arguments?.getLong("color") ?: 0xFFFFFFFF
-                val color = Color(colorValue)
+
+                // title 디코딩
+                val rawTitle = backStackEntry.arguments?.getString("title") ?: ""
+                val title = URLDecoder.decode(rawTitle, StandardCharsets.UTF_8.toString())
+
+                // color 변환 (문자열 → Color)
+                val rawColor = backStackEntry.arguments?.getString("color") ?: "0"
+                val color = try {
+                    if (rawColor == "0" || rawColor.isBlank()) Color(0xFFD9D9D9)
+                    else Color(rawColor.toULong())
+                } catch (e: Exception) {
+                    Color(0xFFD9D9D9)
+                }
 
                 RecordDetailScreen(
                     navController = navController,
                     recordId = recordId,
                     title = title,
                     color = color,
-                    timerViewModel = timerViewModel // ✅ ViewModel 전달
+                    timerViewModel = timerViewModel
                 )
             }
-
         }
     }
 }
