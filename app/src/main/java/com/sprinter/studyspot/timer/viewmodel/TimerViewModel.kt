@@ -1,6 +1,9 @@
 package com.sprinter.studyspot.timer.viewmodel
 
+import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateListOf
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.graphics.Color
 import androidx.lifecycle.ViewModel
 import com.sprinter.studyspot.timer.ui.component.RecordData
@@ -10,8 +13,14 @@ class TimerViewModel : ViewModel() {
     private val _timers = mutableStateListOf<TimerItemData>()
     val timers: List<TimerItemData> get() = _timers
 
-    // ✅ 기록 데이터
-    val records = listOf(
+    // 타이머의 총 소요시간
+    fun getTotalTimerSeconds(): Long {
+        return timers.sumOf { timer ->
+            (timer.hour * 3600L) + (timer.minute * 60L) + timer.second
+        }
+    }
+    // ✅ 기록 데이터 (내부 mutable, 외부는 읽기 전용으로 노출)
+    private val _records = mutableStateListOf(
         RecordData(
             id = "0",
             title = "전체 시간",
@@ -34,6 +43,7 @@ class TimerViewModel : ViewModel() {
             dayCounts = mapOf(1 to 1, 3 to 1, 4 to 1)
         )
     )
+    val records: List<RecordData> get() = _records
 
     fun addTimer(timer: TimerItemData) {
         _timers.add(timer)
@@ -50,4 +60,30 @@ class TimerViewModel : ViewModel() {
 
     // ✅ recordId로 RecordData 가져오기
     fun getRecordById(id: String): RecordData? = records.find { it.id == id }
+
+    // 테스트에서 기록을 부여하기 위한 함수
+    fun addRecordForTest(
+        title: String,
+        color: Color,
+        totalTime: String,
+        dayCounts: Map<Int, Int>
+    ) {
+        _records.add(
+            RecordData(
+                id = System.currentTimeMillis().toString(),
+                title = title,
+                color = color,
+                totalTime = totalTime,
+                dayCounts = dayCounts
+            )
+        )
+    }
+    var selectedTab by mutableStateOf(0)
+        private set
+
+    fun updateSelectedTab(tabIndex: Int) {
+        selectedTab = tabIndex
+    }
+
+
 }
