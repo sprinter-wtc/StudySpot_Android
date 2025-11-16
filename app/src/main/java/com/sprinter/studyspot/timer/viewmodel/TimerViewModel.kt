@@ -6,6 +6,9 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.graphics.Color
 import androidx.lifecycle.ViewModel
+import com.sprinter.studyspot.timer.model.RecordDetailItem
+import com.sprinter.studyspot.timer.model.RecordDetailRowData
+import com.sprinter.studyspot.timer.ui.component.DailyFocus
 import com.sprinter.studyspot.timer.ui.component.RecordData
 import com.sprinter.studyspot.timer.ui.component.TimerItemData
 
@@ -85,5 +88,70 @@ class TimerViewModel : ViewModel() {
         selectedTab = tabIndex
     }
 
+    // 다음 타이머 세부 내용 파악을 위한 함수
+    fun getNextRecordId(currentId: String): String? {
+        val index = _records.indexOfFirst { it.id == currentId }
+        if (index != -1 && index < _records.lastIndex) {
+            return _records[index + 1].id
+        }
+        return null
+    }
+
+    // 이전 타이머 세부 내용 파악을 위한 함수
+    fun getPrevRecordId(currentId: String): String? {
+        val index = _records.indexOfFirst { it.id == currentId }
+        if (index > 0) {
+            return _records[index - 1].id
+        }
+        return null
+    }
+
+    fun getDailyGroupedRecords(day: Int): Map<String, List<DailyFocus>> {
+        val result = mutableMapOf<String, MutableList<DailyFocus>>()
+
+        records.filter { it.id != "0" }.forEach { record ->
+            val count = record.dayCounts[day] ?: return@forEach
+
+            // 예시: count 만큼 더미 데이터 생성 (지금은 더미 → 나중에 실제 데이터 연결)
+            repeat(count) {
+                val item = DailyFocus(
+                    timerTitle = record.title,
+                    color = record.color,
+                    start = "13:00:00",
+                    end = "13:10:00",
+                    duration = "00:10:00"
+                )
+                result.getOrPut(record.title) { mutableListOf() }.add(item)
+            }
+        }
+
+        return result
+    }
+
+    fun getRecordDetailByDay(day: Int): List<RecordDetailItem> {
+
+        // TODO: 실제 기록 DB 연동 시 교체 가능
+        val example = listOf(
+            RecordDetailItem(
+                title = "자바스크립트",
+                color = Color(0xFFFF8686),
+                totalTimeFormatted = "00:20:00",
+                records = listOf(
+                    RecordDetailRowData("13:00:00", "13:10:00", "00:10:00"),
+                    RecordDetailRowData("14:00:00", "14:10:00", "00:10:00")
+                )
+            ),
+            RecordDetailItem(
+                title = "파이썬",
+                color = Color(0xFFFFE382),
+                totalTimeFormatted = "00:10:00",
+                records = listOf(
+                    RecordDetailRowData("13:00:00", "13:10:00", "00:10:00")
+                )
+            )
+        )
+
+        return example
+    }
 
 }
