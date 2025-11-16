@@ -38,9 +38,13 @@ class TimerRecordDetailBackTest {
                         modifier = Modifier.fillMaxSize()
                     )
                 }
-                composable("recordDetail/{id}") {
+                composable("recordDetail/{id}") { backStackEntry ->
+
+                    val recordId = backStackEntry.arguments?.getString("id") ?: ""
                     RecordDetailScreen(
-                        navController = navController
+                        navController = navController,
+                        recordId = recordId,
+                        timerViewModel = vm
                     )
                 }
             }
