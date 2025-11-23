@@ -56,32 +56,37 @@ fun TimerScreen(
     hour: Int = 0,
     minute: Int = 0,
     second: Int = 0,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
 ) {
     val timerList by remember { derivedStateOf { timerViewModel.timers } }
 
     val configuration = LocalConfiguration.current
     val screenWidth = configuration.screenWidthDp.dp
 
-    val circleSize = when {
-        screenWidth < 360.dp -> 150.dp
-        screenWidth < 600.dp -> 190.dp
-        else -> 250.dp
-    }
+    val circleSize =
+        when {
+            screenWidth < 360.dp -> 150.dp
+            screenWidth < 600.dp -> 190.dp
+            else -> 250.dp
+        }
 
     var elapsed by remember { mutableStateOf(0L) }
-    val selectedTab = timerViewModel.selectedTab
+    var selectedTab by remember { mutableStateOf(0) }
 
-    val selectedColor = remember(colorValue) {
-        try {
-            if (colorValue == "0" || colorValue.isBlank()) Color(0xFFD9D9D9)
-            else Color(colorValue.toULong())
-        } catch (e: Exception) {
-            Color(0xFFD9D9D9)
+    val selectedColor =
+        remember(colorValue) {
+            try {
+                if (colorValue == "0" || colorValue.isBlank()) {
+                    Color(0xFFD9D9D9)
+                } else {
+                    Color(colorValue.toULong())
+                }
+            } catch (e: Exception) {
+                Color(0xFFD9D9D9)
+            }
         }
-    }
 
-    val total = timerViewModel.getTotalTimerSeconds()
+    val total = (hour * 3600L) + (minute * 60L) + second
     val remainingSeconds = (total - elapsed).coerceAtLeast(0L)
     val h = remainingSeconds / 3600
     val m = (remainingSeconds % 3600) / 60
@@ -90,37 +95,40 @@ fun TimerScreen(
 
     Surface(
         modifier = Modifier.fillMaxSize(),
-        color = Color.Transparent
+        color = Color.Transparent,
     ) {
         Box(
-            modifier = Modifier
-                .fillMaxSize()
-                .background(Color.White)
+            modifier =
+                Modifier
+                    .fillMaxSize()
+                    .background(Color.White),
         ) {
             Column(
                 modifier = modifier.fillMaxSize(),
-                horizontalAlignment = Alignment.CenterHorizontally
+                horizontalAlignment = Alignment.CenterHorizontally,
             ) {
                 // ✅ 상단 타이머 영역
                 Box(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .weight(0.45f)
-                        .background(Color(0xFFF5F5F5)),
-                    contentAlignment = Alignment.Center
+                    modifier =
+                        Modifier
+                            .fillMaxWidth()
+                            .weight(0.45f)
+                            .background(Color(0xFFF5F5F5)),
+                    contentAlignment = Alignment.Center,
                 ) {
                     Column(horizontalAlignment = Alignment.CenterHorizontally) {
                         Box(
-                            modifier = Modifier
-                                .size(circleSize)
-                                .aspectRatio(1f)
-                                .background(Color(0xFFD9D9D9), RoundedCornerShape(999.dp)),
-                            contentAlignment = Alignment.Center
+                            modifier =
+                                Modifier
+                                    .size(circleSize)
+                                    .aspectRatio(1f)
+                                    .background(Color(0xFFD9D9D9), RoundedCornerShape(999.dp)),
+                            contentAlignment = Alignment.Center,
                         ) {
                             TimerProgress(
                                 totalSeconds = total,
                                 elapsedSeconds = elapsed,
-                                modifier = Modifier.fillMaxSize()
+                                modifier = Modifier.fillMaxSize(),
                             )
                         }
 
@@ -131,59 +139,61 @@ fun TimerScreen(
                             text = timeText,
                             fontSize = if (screenWidth < 360.dp) 28.sp else 36.sp,
                             fontWeight = FontWeight.Bold,
-                            color = Color.Black
+                            color = Color.Black,
                         )
                     }
                 }
 
                 // ✅ 하단 영역 (탭 전환)
                 Surface(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .weight(0.55f),
-                    color = Color.White
+                    modifier =
+                        Modifier
+                            .fillMaxWidth()
+                            .weight(0.55f),
+                    color = Color.White,
                 ) {
                     Column {
                         // 🔹 탭 바
                         Row(
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .padding(horizontal = 41.dp)
+                            modifier =
+                                Modifier
+                                    .fillMaxWidth()
+                                    .padding(horizontal = 41.dp),
                         ) {
                             TabRow(
                                 selectedTabIndex = selectedTab,
                                 containerColor = Color.Transparent,
                                 divider = { },
-                                modifier = Modifier
-                                    .fillMaxWidth()
-                                    .height(48.dp),
+                                modifier =
+                                    Modifier
+                                        .fillMaxWidth()
+                                        .height(48.dp),
                                 indicator = { tabPositions ->
                                     Box(
-                                        modifier = Modifier
-                                            .tabIndicatorOffset(tabPositions[selectedTab])
-                                            .height(2.dp)
-                                            .background(Color.Black)
+                                        modifier =
+                                            Modifier
+                                                .tabIndicatorOffset(tabPositions[selectedTab])
+                                                .height(2.dp)
+                                                .background(Color.Black),
                                     )
-                                }
+                                },
                             ) {
-                                Tab(selected = selectedTab == 0, onClick = { timerViewModel.updateSelectedTab(0) }
-                                ) {
+                                Tab(selected = selectedTab == 0, onClick = { selectedTab = 0 }) {
                                     Text(
                                         "타이머",
                                         fontWeight = FontWeight.Medium,
                                         fontSize = 14.sp,
                                         color = if (selectedTab == 0) Color.Black else Color.Gray,
-                                        modifier = Modifier.padding(vertical = 12.dp)
+                                        modifier = Modifier.padding(vertical = 12.dp),
                                     )
                                 }
-                                Tab(selected = selectedTab == 1, onClick = { timerViewModel.updateSelectedTab(1) }
-                                ) {
-                                Text(
+                                Tab(selected = selectedTab == 1, onClick = { selectedTab = 1 }) {
+                                    Text(
                                         "기록",
                                         fontWeight = FontWeight.Medium,
                                         fontSize = 14.sp,
                                         color = if (selectedTab == 1) Color.Black else Color.Gray,
-                                        modifier = Modifier.padding(vertical = 12.dp)
+                                        modifier = Modifier.padding(vertical = 12.dp),
                                     )
                                 }
                             }
@@ -196,26 +206,29 @@ fun TimerScreen(
                             if (selectedTab == 0) {
                                 // ✅ 타이머 탭
                                 LazyColumn(
-                                    modifier = Modifier
-                                        .fillMaxSize()
-                                        .padding(bottom = 80.dp)
+                                    modifier =
+                                        Modifier
+                                            .fillMaxSize()
+                                            .padding(bottom = 80.dp),
                                 ) {
                                     items(timerList) { timer ->
                                         SwipeableStudyItem(
                                             color = timer.color,
                                             title = timer.title,
-                                            time = String.format(
-                                                "%02d:%02d:%02d",
-                                                timer.hour,
-                                                timer.minute,
-                                                timer.second
-                                            ),
+                                            time =
+                                                String.format(
+                                                    "%02d:%02d:%02d",
+                                                    timer.hour,
+                                                    timer.minute,
+                                                    timer.second,
+                                                ),
                                             onEdit = {
                                                 val encodedTitle =
+
                                                     URLEncoder.encode(timer.title, "UTF-8")
                                                 val colorValueStr = timer.color.value.toString()
                                                 navController.navigate(
-                                                    "timerSetting?title=$encodedTitle&color=$colorValueStr&hour=${timer.hour}&minute=${timer.minute}&second=${timer.second}&id=${timer.id}"
+                                                    "timerSetting?title=$encodedTitle&color=$colorValueStr&hour=${timer.hour}&minute=${timer.minute}&second=${timer.second}&id=${timer.id}",
                                                 )
                                             },
                                             onDelete = { timerViewModel.deleteTimer(timer.id) },
@@ -226,9 +239,9 @@ fun TimerScreen(
                                                 val total =
                                                     timer.hour * 3600 + timer.minute * 60 + timer.second
                                                 navController.navigate(
-                                                    "timerRunning?title=$encodedTitle&color=$colorValueStr&total=$total"
+                                                    "timerRunning?title=$encodedTitle&color=$colorValueStr&total=$total",
                                                 )
-                                            }
+                                            },
                                         )
                                         Spacer(modifier = Modifier.height(8.dp))
                                     }
@@ -239,40 +252,46 @@ fun TimerScreen(
                                     onClick = {
                                         timerViewModel.addTimer(
                                             TimerItemData(
-                                                id = java.util.UUID.randomUUID().toString(),
+                                                id =
+                                                    java.util.UUID
+                                                        .randomUUID()
+                                                        .toString(),
                                                 title = "새 타이머",
                                                 color = Color(0xFFD9D9D9),
                                                 hour = 0,
                                                 minute = 0,
-                                                second = 0
-                                            )
+                                                second = 0,
+                                            ),
                                         )
                                     },
-                                    modifier = Modifier
-                                        .align(Alignment.BottomEnd)
-                                        .padding(24.dp)
+                                    modifier =
+                                        Modifier
+                                            .align(Alignment.BottomEnd)
+                                            .padding(24.dp),
                                 ) {
                                     Icon(
                                         painter = painterResource(id = R.drawable.ic_add_button),
                                         contentDescription = "추가",
                                         tint = Color.Unspecified,
-                                        modifier = Modifier.size(32.dp)
+                                        modifier = Modifier.size(32.dp),
                                     )
                                 }
                             } else if (selectedTab == 1) {
                                 // ✅ 기록 탭
                                 LazyColumn(
-                                    modifier = Modifier
-                                        .fillMaxSize()
-                                        .padding(horizontal = 16.dp)
+                                    modifier =
+                                        Modifier
+                                            .fillMaxSize()
+                                            .padding(horizontal = 16.dp),
                                 ) {
                                     items(timerViewModel.records) { record ->
                                         // 🔹 안전한 Color 변환 (핵심 수정)
-                                        val recordColor: Color = when (val c = record.color) {
-                                            is Color -> c
-                                            is Int -> Color(c)
-                                            else -> Color(0xFFD9D9D9)
-                                        }
+                                        val recordColor: Color =
+                                            when (val c = record.color) {
+                                                is Color -> c
+                                                is Int -> Color(c)
+                                                else -> Color(0xFFD9D9D9)
+                                            }
 
                                         val encodedTitle = URLEncoder.encode(record.title, "UTF-8")
                                         val colorValueStr = recordColor.value.toString()
@@ -284,9 +303,9 @@ fun TimerScreen(
                                             dayCounts = record.dayCounts,
                                             onClick = {
                                                 navController.navigate(
-                                                    "recordDetail/${record.id}?title=$encodedTitle&color=$colorValueStr"
+                                                    "recordDetail/${record.id}?title=$encodedTitle&color=$colorValueStr",
                                                 )
-                                            }
+                                            },
                                         )
                                         Spacer(modifier = Modifier.height(8.dp))
                                     }
@@ -308,7 +327,7 @@ fun TimerScreenPreview() {
     MaterialTheme {
         TimerScreen(
             navController = rememberNavController(),
-            timerViewModel = dummyViewModel
+            timerViewModel = dummyViewModel,
         )
     }
 }

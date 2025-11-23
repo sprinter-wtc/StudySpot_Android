@@ -28,36 +28,37 @@ import com.sprinter.studyspot.R
 @Composable
 fun BottomNavBar(
     navController: androidx.navigation.NavController,
-    currentRoute: String
+    currentRoute: String,
 ) {
     Row(
-        modifier = Modifier
-            .fillMaxWidth()
-            .height(76.dp)
-            .background(Color.White)
-            .padding(horizontal = 36.dp),
+        modifier =
+            Modifier
+                .fillMaxWidth()
+                .height(76.dp)
+                .background(Color.White)
+                .padding(horizontal = 36.dp),
         verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.SpaceBetween
+        horizontalArrangement = Arrangement.SpaceBetween,
     ) {
         BottomNavItem(
             icon = R.drawable.ic_clock,
             label = "타이머",
             isSelected = currentRoute == "timer",
-            onClick = { navController.navigate("timer") }
+            onClick = { navController.navigate("timer") },
         )
 
         BottomNavItem(
             icon = R.drawable.ic_home,
             label = "홈",
             isSelected = currentRoute == "home",
-            onClick = { navController.navigate("home") }
+            onClick = { navController.navigate("home") },
         )
 
         BottomNavItem(
             icon = R.drawable.ic_search,
             label = "검색",
             isSelected = currentRoute == "search",
-            onClick = { navController.navigate("search") }
+            onClick = { navController.navigate("search") },
         )
     }
 }
@@ -67,26 +68,27 @@ private fun BottomNavItem(
     icon: Int,
     label: String,
     isSelected: Boolean,
-    onClick: () -> Unit
+    onClick: () -> Unit,
 ) {
     Column(
-        modifier = Modifier
-            .width(60.dp)
-            .clickable(onClick = onClick),
-        horizontalAlignment = Alignment.CenterHorizontally
+        modifier =
+            Modifier
+                .width(60.dp)
+                .clickable(onClick = onClick),
+        horizontalAlignment = Alignment.CenterHorizontally,
     ) {
         Icon(
             painter = painterResource(id = icon),
             contentDescription = label,
             modifier = Modifier.size(20.dp),
-            tint = Color.Black
+            tint = Color.Black,
         )
         Spacer(modifier = Modifier.height(4.dp))
         Text(
             text = label,
             fontSize = 12.sp,
             color = Color.Black,
-            fontWeight = FontWeight.Medium
+            fontWeight = FontWeight.Medium,
         )
     }
 }
@@ -96,6 +98,6 @@ private fun BottomNavItem(
 fun BottomNavBarPreview() {
     BottomNavBar(
         navController = rememberNavController(),
-        currentRoute = "home"
+        currentRoute = "home",
     )
 }

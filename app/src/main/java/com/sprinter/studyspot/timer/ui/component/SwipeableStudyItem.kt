@@ -54,23 +54,24 @@ fun SwipeableStudyItem(
     time: String,
     onEdit: () -> Unit,
     onDelete: () -> Unit,
-    onClick: () -> Unit
+    onClick: () -> Unit,
 ) {
     val density = LocalDensity.current
     var widthPx by remember { mutableStateOf(0f) }
 
     val decay = rememberSplineBasedDecay<Float>()
 
-    val state = remember {
-        AnchoredDraggableState(
-            initialValue = SwipeState.Closed,
-            positionalThreshold = { distance -> distance * 0.5f },
-            velocityThreshold = { with(density) { 100.dp.toPx() } },
-            snapAnimationSpec = tween<Float>(),
-            decayAnimationSpec = decay,
-            confirmValueChange = { true }
-        )
-    }
+    val state =
+        remember {
+            AnchoredDraggableState(
+                initialValue = SwipeState.Closed,
+                positionalThreshold = { distance -> distance * 0.5f },
+                velocityThreshold = { with(density) { 100.dp.toPx() } },
+                snapAnimationSpec = tween<Float>(),
+                decayAnimationSpec = decay,
+                confirmValueChange = { true },
+            )
+        }
 
     // 앵커 업데이트: Swiped = 오른쪽으로 40% 이동
     LaunchedEffect(widthPx) {
@@ -78,8 +79,8 @@ fun SwipeableStudyItem(
             state.updateAnchors(
                 DraggableAnchors {
                     SwipeState.Closed at 0f
-                    SwipeState.Swiped at +widthPx * 0.4f  // 오른쪽으로 이동
-                }
+                    SwipeState.Swiped at +widthPx * 0.4f // 오른쪽으로 이동
+                },
             )
         }
     }
@@ -91,92 +92,97 @@ fun SwipeableStudyItem(
             if (current.isNaN()) return@derivedStateOf 0f
 
             val swipedPos = state.anchors.positionOf(SwipeState.Swiped) ?: 0f
-            current.coerceIn(0f, swipedPos)  // min: 0f, max: swipedPos (양수)
+            current.coerceIn(0f, swipedPos) // min: 0f, max: swipedPos (양수)
         }
     }
 
     Box(
-        modifier = Modifier
-            .fillMaxWidth()
-            .height(64.dp)
-            .onGloballyPositioned { coordinates ->
-                widthPx = coordinates.size.width.toFloat()
-            }
+        modifier =
+            Modifier
+                .fillMaxWidth()
+                .height(64.dp)
+                .onGloballyPositioned { coordinates ->
+                    widthPx = coordinates.size.width.toFloat()
+                },
     ) {
         // 배경 버튼 (왼쪽에 고정)
         Row(
-            modifier = Modifier
-                .matchParentSize()
-                .background(Color(0xFFF0F0F0))
-                .padding(horizontal = 24.dp),
-            horizontalArrangement = Arrangement.Start,  // 왼쪽 정렬
-            verticalAlignment = Alignment.CenterVertically
+            modifier =
+                Modifier
+                    .matchParentSize()
+                    .background(Color(0xFFF0F0F0))
+                    .padding(horizontal = 24.dp),
+            horizontalArrangement = Arrangement.Start, // 왼쪽 정렬
+            verticalAlignment = Alignment.CenterVertically,
         ) {
             Icon(
                 painter = painterResource(id = R.drawable.ic_edit),
                 contentDescription = "Edit",
                 tint = Color.Black,
-                modifier = Modifier
-                    .size(24.dp)
-                    .clickable { onEdit() }
+                modifier =
+                    Modifier
+                        .size(24.dp)
+                        .clickable { onEdit() },
             )
             Spacer(modifier = Modifier.width(24.dp))
             Icon(
                 painter = painterResource(id = R.drawable.ic_delete),
                 contentDescription = "Delete",
                 tint = Color.Black,
-                modifier = Modifier
-                    .size(24.dp)
-                    .clickable { onDelete() }
+                modifier =
+                    Modifier
+                        .size(24.dp)
+                        .clickable { onDelete() },
             )
         }
 
         // 앞쪽 카드: 오른쪽으로 스와이프
         Surface(
             color = Color.White,
-            modifier = Modifier
-                .offset {
-                    if (widthPx <= 0f) {
-                        IntOffset(0, 0)
-                    } else {
-                        IntOffset(safeOffsetX.roundToInt(), 0)
-                    }
-                }
-                .anchoredDraggable(
-                    state = state,
-                    orientation = Orientation.Horizontal
-                )
-                .background(Color.White)
-                .clickable(
-                    enabled = state.currentValue == SwipeState.Closed,
-                    onClick = onClick
-                )
+            modifier =
+                Modifier
+                    .offset {
+                        if (widthPx <= 0f) {
+                            IntOffset(0, 0)
+                        } else {
+                            IntOffset(safeOffsetX.roundToInt(), 0)
+                        }
+                    }.anchoredDraggable(
+                        state = state,
+                        orientation = Orientation.Horizontal,
+                    ).background(Color.White)
+                    .clickable(
+                        enabled = state.currentValue == SwipeState.Closed,
+                        onClick = onClick,
+                    ),
         ) {
             Row(
                 verticalAlignment = Alignment.CenterVertically,
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(start = 28.dp, end = 16.dp)
-                    .height(64.dp)
+                modifier =
+                    Modifier
+                        .fillMaxWidth()
+                        .padding(start = 28.dp, end = 16.dp)
+                        .height(64.dp),
             ) {
                 Box(
-                    modifier = Modifier
-                        .size(33.dp)
-                        .background(color, CircleShape)
+                    modifier =
+                        Modifier
+                            .size(33.dp)
+                            .background(color, CircleShape),
                 )
                 Spacer(modifier = Modifier.width(12.dp))
                 Text(
                     text = title,
                     fontWeight = FontWeight.Medium,
                     fontSize = 16.sp,
-                    color = Color.Black
+                    color = Color.Black,
                 )
                 Spacer(modifier = Modifier.weight(1f))
                 Text(
                     text = time,
                     fontWeight = FontWeight.Medium,
                     fontSize = 28.sp,
-                    color = Color.Gray
+                    color = Color.Gray,
                 )
             }
         }
