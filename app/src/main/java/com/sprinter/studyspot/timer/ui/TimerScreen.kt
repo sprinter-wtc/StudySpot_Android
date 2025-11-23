@@ -71,7 +71,7 @@ fun TimerScreen(
         }
 
     var elapsed by remember { mutableStateOf(0L) }
-    var selectedTab by remember { mutableStateOf(0) }
+    val selectedTab = timerViewModel.selectedTab
 
     val selectedColor =
         remember(colorValue) {
@@ -86,7 +86,7 @@ fun TimerScreen(
             }
         }
 
-    val total = (hour * 3600L) + (minute * 60L) + second
+    val total = timerViewModel.getTotalTimerSeconds()
     val remainingSeconds = (total - elapsed).coerceAtLeast(0L)
     val h = remainingSeconds / 3600
     val m = (remainingSeconds % 3600) / 60
@@ -178,7 +178,8 @@ fun TimerScreen(
                                     )
                                 },
                             ) {
-                                Tab(selected = selectedTab == 0, onClick = { selectedTab = 0 }) {
+                                Tab(selected = selectedTab == 0, onClick = { timerViewModel.updateSelectedTab(0) }
+                                ) {
                                     Text(
                                         "타이머",
                                         fontWeight = FontWeight.Medium,
@@ -187,8 +188,9 @@ fun TimerScreen(
                                         modifier = Modifier.padding(vertical = 12.dp),
                                     )
                                 }
-                                Tab(selected = selectedTab == 1, onClick = { selectedTab = 1 }) {
-                                    Text(
+                                Tab(selected = selectedTab == 1, onClick = { timerViewModel.updateSelectedTab(1) }
+                                ) {
+                                Text(
                                         "기록",
                                         fontWeight = FontWeight.Medium,
                                         fontSize = 14.sp,
