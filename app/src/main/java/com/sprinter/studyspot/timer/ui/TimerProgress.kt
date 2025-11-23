@@ -29,14 +29,14 @@ fun TimerProgress(
     elapsedSeconds: Long,
     maxDisplaySeconds: Long = 60 * 60L,
     modifier: Modifier = Modifier,
-    progressColor: Color = Color(0xFFB8E9BB),
+    progressColor: Color = Color(0xFFB8E9BB)
 ) {
     val density = LocalDensity.current
     val remainingSeconds = (totalSeconds - elapsedSeconds).coerceAtLeast(0L)
     val remainingRatio = (remainingSeconds.toFloat() / maxDisplaySeconds.toFloat()).coerceIn(0f, 1f)
     val animatedProgress by animateFloatAsState(
         targetValue = remainingRatio,
-        animationSpec = tween(300, easing = LinearEasing),
+        animationSpec = tween(300, easing = LinearEasing)
     )
 
     Canvas(modifier = modifier.aspectRatio(1f)) {
@@ -51,7 +51,7 @@ fun TimerProgress(
             startAngle = -90f,
             sweepAngle = 360f * animatedProgress,
             useCenter = true,
-            style = Fill,
+            style = Fill
         )
 
         // 물방울
@@ -61,14 +61,13 @@ fun TimerProgress(
         // 뿔
         val hornWidthPx = 23.dp.toPx()
         val hornHeightPx = 25.dp.toPx()
-        val path =
-            Path().apply {
-                val tipY = center.y - dropRadiusPx - hornHeightPx / 2
-                moveTo(center.x, tipY)
-                lineTo(center.x - hornWidthPx / 2, center.y - dropRadiusPx + hornHeightPx / 2)
-                lineTo(center.x + hornWidthPx / 2, center.y - dropRadiusPx + hornHeightPx / 2)
-                close()
-            }
+        val path = Path().apply {
+            val tipY = center.y - dropRadiusPx - hornHeightPx / 2
+            moveTo(center.x, tipY)
+            lineTo(center.x - hornWidthPx / 2, center.y - dropRadiusPx + hornHeightPx / 2)
+            lineTo(center.x + hornWidthPx / 2, center.y - dropRadiusPx + hornHeightPx / 2)
+            close()
+        }
         drawPath(path, color = Color.White)
     }
 }
@@ -92,8 +91,8 @@ fun TimerProgressDemo() {
 @Preview(
     showBackground = true,
     name = "45분 시작 - 실시간 감소",
-    widthDp = 500, // 그대로
-    heightDp = 500, // 그대로
+    widthDp = 500,   // 그대로
+    heightDp = 500   // 그대로
 )
 @Composable
 fun Preview45MinInteractive() {
@@ -111,6 +110,6 @@ fun Preview45MinInteractive() {
     TimerProgress(
         totalSeconds = total,
         elapsedSeconds = elapsed,
-        modifier = Modifier.size(190.dp),
+        modifier = Modifier.size(190.dp)
     )
 }

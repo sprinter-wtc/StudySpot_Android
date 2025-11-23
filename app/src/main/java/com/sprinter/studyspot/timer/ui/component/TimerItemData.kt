@@ -9,5 +9,5 @@ data class TimerItemData(
     val color: Color,
     val hour: Int,
     val minute: Int,
-    val second: Int,
+    val second: Int
 )

@@ -22,42 +22,35 @@ import androidx.compose.ui.unit.sp
 
 // StudyItem (그대로 유지)
 @Composable
-fun StudyItem(
-    color: Color,
-    title: String,
-    time: String,
-    onClick: () -> Unit,
-) {
+fun StudyItem(color: Color, title: String, time: String, onClick: () -> Unit) {
     val isCompact = LocalConfiguration.current.screenWidthDp < 360
 
     Row(
         verticalAlignment = Alignment.CenterVertically,
-        modifier =
-            Modifier
-                .fillMaxWidth()
-                .padding(start = 28.dp)
-                .padding(vertical = if (isCompact) 6.dp else 8.dp)
-                .clickable { onClick() },
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(start = 28.dp)
+            .padding(vertical = if (isCompact) 6.dp else 8.dp)
+            .clickable { onClick() }
     ) {
         Box(
-            modifier =
-                Modifier
-                    .size(if (isCompact) 31.dp else 33.dp)
-                    .background(color, CircleShape),
+            modifier = Modifier
+                .size(if (isCompact) 31.dp else 33.dp)
+                .background(color, CircleShape)
         )
         Spacer(modifier = Modifier.width(if (isCompact) 8.dp else 12.dp))
         Text(
             title,
             fontWeight = FontWeight.Medium,
             fontSize = if (isCompact) 14.sp else 16.sp,
-            color = Color.Black,
+            color = Color.Black
         )
         Spacer(modifier = Modifier.weight(1f))
         Text(
             time,
             fontWeight = FontWeight.Medium,
             fontSize = if (isCompact) 30.sp else 32.sp,
-            color = Color.Gray,
+            color = Color.Gray
         )
         Spacer(modifier = Modifier.width(34.dp))
     }
