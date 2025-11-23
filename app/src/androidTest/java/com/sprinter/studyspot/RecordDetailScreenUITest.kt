@@ -16,7 +16,6 @@ import org.junit.Test
  * 제목, 색상 배지, 달력 UI, 월 이동 버튼, 일별 기록 리스트 등의 UI 체크
  */
 class RecordDetailScreenUITest {
-
     @get:Rule
     val composeRule = createAndroidComposeRule<ComponentActivity>()
 
@@ -30,10 +29,10 @@ class RecordDetailScreenUITest {
 
             RecordDetailScreen(
                 navController = navController,
-                recordId = "1",          // TimerViewModel의 records에서 id = "1" → "자바스크립트"
-                title = null,            // title은 ViewModel 데이터 사용
-                color = null,            // color도 ViewModel 데이터 사용
-                timerViewModel = timerViewModel
+                recordId = "1", // TimerViewModel의 records에서 id = "1" → "자바스크립트"
+                title = null, // title은 ViewModel 데이터 사용
+                color = null, // color도 ViewModel 데이터 사용
+                timerViewModel = timerViewModel,
             )
         }
 
@@ -57,7 +56,7 @@ class RecordDetailScreenUITest {
                 recordId = "1",
                 title = null,
                 color = null,
-                timerViewModel = timerViewModel
+                timerViewModel = timerViewModel,
             )
         }
 
@@ -66,5 +65,4 @@ class RecordDetailScreenUITest {
             .assertExists()
             .performClick()
     }
-
 }

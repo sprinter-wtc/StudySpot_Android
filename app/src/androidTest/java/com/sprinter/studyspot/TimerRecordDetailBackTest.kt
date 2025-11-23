@@ -3,7 +3,9 @@ package com.sprinter.studyspot.timer.ui
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.test.junit4.createComposeRule
-import androidx.compose.ui.test.*
+import androidx.compose.ui.test.onNodeWithContentDescription
+import androidx.compose.ui.test.onNodeWithText
+import androidx.compose.ui.test.performClick
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
@@ -16,7 +18,6 @@ import org.junit.Test
  * totalSeconds / elapsedSeconds 변화에 따른 UI 업데이트 검증
  */
 class TimerRecordDetailBackTest {
-
     @get:Rule
     val composeTestRule = createComposeRule()
 
@@ -29,13 +30,13 @@ class TimerRecordDetailBackTest {
 
             NavHost(
                 navController = navController,
-                startDestination = "timer"
+                startDestination = "timer",
             ) {
                 composable("timer") {
                     TimerScreen(
                         navController = navController,
                         timerViewModel = vm,
-                        modifier = Modifier.fillMaxSize()
+                        modifier = Modifier.fillMaxSize(),
                     )
                 }
                 composable("recordDetail/{id}") { backStackEntry ->
@@ -44,7 +45,7 @@ class TimerRecordDetailBackTest {
                     RecordDetailScreen(
                         navController = navController,
                         recordId = recordId,
-                        timerViewModel = vm
+                        timerViewModel = vm,
                     )
                 }
             }

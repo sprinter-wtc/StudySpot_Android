@@ -14,7 +14,6 @@ import org.junit.Test
  * 색상 표시, 타이틀, 총 공부 시간, 요일별 dayCounts 로직 검증
  */
 class RecordItemCardTest {
-
     @get:Rule
     val composeRule = createAndroidComposeRule<ComponentActivity>()
 
@@ -26,7 +25,7 @@ class RecordItemCardTest {
                 title = "파이썬",
                 totalTime = "00:45",
                 dayCounts = mapOf(1 to 1, 3 to 2),
-                onClick = {}
+                onClick = {},
             )
         }
 
@@ -44,7 +43,7 @@ class RecordItemCardTest {
                 title = "파이썬",
                 totalTime = "00:45",
                 dayCounts = emptyMap(),
-                onClick = { clicked = true }
+                onClick = { clicked = true },
             )
         }
 

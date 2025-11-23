@@ -14,7 +14,6 @@ import org.junit.Test
  * selectedTab 상태 유지 여부 확인
  */
 class TimerViewModelTest {
-
     private lateinit var viewModel: TimerViewModel
 
     @Before
@@ -24,14 +23,15 @@ class TimerViewModelTest {
 
     @Test
     fun `타이머 추가 시 리스트에 정상적으로 포함된다`() {
-        val timer = TimerItemData(
-            id = "test",
-            title = "테스트 타이머",
-            color = Color(0xFFFF0000),
-            hour = 1,
-            minute = 10,
-            second = 5
-        )
+        val timer =
+            TimerItemData(
+                id = "test",
+                title = "테스트 타이머",
+                color = Color(0xFFFF0000),
+                hour = 1,
+                minute = 10,
+                second = 5,
+            )
 
         viewModel.addTimer(timer)
 
@@ -40,14 +40,15 @@ class TimerViewModelTest {
 
     @Test
     fun `타이머 삭제 시 리스트에서 제거된다`() {
-        val timer = TimerItemData(
-            id = "delete-test",
-            title = "삭제용 타이머",
-            color = Color(0xFFFF0000),
-            hour = 0,
-            minute = 30,
-            second = 0
-        )
+        val timer =
+            TimerItemData(
+                id = "delete-test",
+                title = "삭제용 타이머",
+                color = Color(0xFFFF0000),
+                hour = 0,
+                minute = 30,
+                second = 0,
+            )
 
         viewModel.addTimer(timer)
         viewModel.deleteTimer("delete-test")
@@ -63,25 +64,27 @@ class TimerViewModelTest {
 
     @Test
     fun `타이머 수정 시 기존 값이 업데이트된다`() {
-        val timer = TimerItemData(
-            id = "update-test",
-            title = "Old",
-            color = Color(0xFFFF0000),
-            hour = 0,
-            minute = 30,
-            second = 0
-        )
+        val timer =
+            TimerItemData(
+                id = "update-test",
+                title = "Old",
+                color = Color(0xFFFF0000),
+                hour = 0,
+                minute = 30,
+                second = 0,
+            )
 
         viewModel.addTimer(timer)
 
-        val updated = TimerItemData(
-            id = "update-test",
-            title = "New",
-            color = Color(0xFF00FF00),
-            hour = 1,
-            minute = 0,
-            second = 0
-        )
+        val updated =
+            TimerItemData(
+                id = "update-test",
+                title = "New",
+                color = Color(0xFF00FF00),
+                hour = 1,
+                minute = 0,
+                second = 0,
+            )
 
         viewModel.updateTimer(updated)
 
@@ -97,22 +100,24 @@ class TimerViewModelTest {
 
     @Test
     fun `타이머 수정 시 리스트 크기는 유지된다`() {
-        val timer = TimerItemData(
-            id = "size-test",
-            title = "원본",
-            color = Color(0xFFFF0000),
-            hour = 0,
-            minute = 10,
-            second = 0
-        )
+        val timer =
+            TimerItemData(
+                id = "size-test",
+                title = "원본",
+                color = Color(0xFFFF0000),
+                hour = 0,
+                minute = 10,
+                second = 0,
+            )
 
         viewModel.addTimer(timer)
         val sizeBefore = viewModel.timers.size
 
-        val updated = timer.copy(
-            title = "수정된 타이머",
-            minute = 20
-        )
+        val updated =
+            timer.copy(
+                title = "수정된 타이머",
+                minute = 20,
+            )
         viewModel.updateTimer(updated)
 
         val sizeAfter = viewModel.timers.size
@@ -136,5 +141,4 @@ class TimerViewModelTest {
         assertTrue(viewModel.timers.any { it.id == "t3" })
         assertFalse(viewModel.timers.any { it.id == "t2" })
     }
-
 }

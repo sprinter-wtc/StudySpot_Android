@@ -138,11 +138,12 @@ fun TimerSettingScreen(
     initialColor: Color? = null,
     timerId: String? = null,
 ) {
-    val decodedTitle = try {
-        java.net.URLDecoder.decode(initialTitle, "UTF-8")
-    } catch (e: Exception) {
-        initialTitle
-    }
+    val decodedTitle =
+        try {
+            java.net.URLDecoder.decode(initialTitle, "UTF-8")
+        } catch (e: Exception) {
+            initialTitle
+        }
 
     var selectedColor by remember { mutableStateOf<Color?>(initialColor) }
     var timerTitle by remember { mutableStateOf(decodedTitle) }

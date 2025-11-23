@@ -11,7 +11,6 @@ import org.junit.Test
  * ViewModel의 selectedTab 상태 유지 여부 검증
  */
 class TimerProgressComposableTest {
-
     @get:Rule
     val composeRule = createAndroidComposeRule<ComponentActivity>()
 
@@ -19,8 +18,8 @@ class TimerProgressComposableTest {
     fun timerProgress_rendersCanvas() {
         composeRule.setContent {
             TimerProgress(
-                totalSeconds = 3600L,   // 1시간
-                elapsedSeconds = 0L     // 아직 경과 X
+                totalSeconds = 3600L, // 1시간
+                elapsedSeconds = 0L, // 아직 경과 X
             )
         }
 
@@ -30,11 +29,10 @@ class TimerProgressComposableTest {
 
     @Test
     fun timerProgress_updatesOnElapsedTimeChange() {
-
         composeRule.setContent {
             TimerProgress(
                 totalSeconds = 3600L,
-                elapsedSeconds = 1800L   // 절반 경과
+                elapsedSeconds = 1800L, // 절반 경과
             )
         }
 

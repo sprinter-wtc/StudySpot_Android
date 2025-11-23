@@ -20,24 +20,21 @@ import org.junit.Test
  * RecordItemCard가 정상적으로 표시되는지 확인
  */
 class RecordNavigationTest {
-
     @get:Rule
     val composeRule = createAndroidComposeRule<ComponentActivity>()
 
     @Test
     fun clickingRecordItem_navigatesToDetailScreen() {
-
         composeRule.setContent {
-
             val navController = rememberNavController()
 
             // 🔥 테스트 환경에서 ViewModel 정상 생성
-            val timerViewModel = ViewModelProvider(
-                composeRule.activity
-            )[TimerViewModel::class.java]
+            val timerViewModel =
+                ViewModelProvider(
+                    composeRule.activity,
+                )[TimerViewModel::class.java]
 
             NavHost(navController = navController, startDestination = "list") {
-
                 composable("list") {
                     RecordItemCard(
                         color = Color(0xFFFF8686),
@@ -46,9 +43,9 @@ class RecordNavigationTest {
                         dayCounts = mapOf(1 to 2, 2 to 3),
                         onClick = {
                             navController.navigate(
-                                "recordDetail/1?title=자바스크립트&color=FFFF8686"
+                                "recordDetail/1?title=자바스크립트&color=FFFF8686",
                             )
-                        }
+                        },
                     )
                 }
 
@@ -58,18 +55,19 @@ class RecordNavigationTest {
                     val title = backStackEntry.arguments?.getString("title") ?: ""
                     val colorHex = backStackEntry.arguments?.getString("color") ?: "FF8686"
 
-                    val color = try {
-                        Color(colorHex.toLong(16))
-                    } catch (_: Exception) {
-                        Color.Gray
-                    }
+                    val color =
+                        try {
+                            Color(colorHex.toLong(16))
+                        } catch (_: Exception) {
+                            Color.Gray
+                        }
 
                     RecordDetailScreen(
                         navController = navController,
                         recordId = id,
                         title = title,
                         color = color,
-                        timerViewModel = timerViewModel     // 🔥 수정된 ViewModel 전달
+                        timerViewModel = timerViewModel, // 🔥 수정된 ViewModel 전달
                     )
                 }
             }

@@ -5,5 +5,5 @@ data class DailyFocus(
     val color: androidx.compose.ui.graphics.Color,
     val start: String,
     val end: String,
-    val duration: String
+    val duration: String,
 )

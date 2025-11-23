@@ -178,7 +178,9 @@ fun TimerScreen(
                                     )
                                 },
                             ) {
-                                Tab(selected = selectedTab == 0, onClick = { timerViewModel.updateSelectedTab(0) }
+                                Tab(
+                                    selected = selectedTab == 0,
+                                    onClick = { timerViewModel.updateSelectedTab(0) },
                                 ) {
                                     Text(
                                         "타이머",
@@ -188,9 +190,11 @@ fun TimerScreen(
                                         modifier = Modifier.padding(vertical = 12.dp),
                                     )
                                 }
-                                Tab(selected = selectedTab == 1, onClick = { timerViewModel.updateSelectedTab(1) }
+                                Tab(
+                                    selected = selectedTab == 1,
+                                    onClick = { timerViewModel.updateSelectedTab(1) },
                                 ) {
-                                Text(
+                                    Text(
                                         "기록",
                                         fontWeight = FontWeight.Medium,
                                         fontSize = 14.sp,

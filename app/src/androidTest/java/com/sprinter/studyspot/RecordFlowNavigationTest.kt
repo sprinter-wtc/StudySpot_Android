@@ -19,20 +19,16 @@ import org.junit.Test
  * 뒤로 가기 버튼 클릭 시 '기록' 탭 상태가 유지되는지 확인
  */
 class RecordFlowNavigationTest {
-
     @get:Rule
     val composeRule = createAndroidComposeRule<ComponentActivity>()
 
     @Test
     fun clickingRecordItem_navigatesToDetailScreen() {
-
         composeRule.setContent {
-
             val navController = rememberNavController()
             val timerViewModel = TimerViewModel()
 
             NavHost(navController = navController, startDestination = "list") {
-
                 composable("list") {
                     RecordItemCard(
                         color = Color(0xFFFF8686),
@@ -41,9 +37,9 @@ class RecordFlowNavigationTest {
                         dayCounts = mapOf(1 to 2, 2 to 3),
                         onClick = {
                             navController.navigate(
-                                "recordDetail/1?title=자바스크립트&color=FFFF8686"
+                                "recordDetail/1?title=자바스크립트&color=FFFF8686",
                             )
-                        }
+                        },
                     )
                 }
 
@@ -54,18 +50,19 @@ class RecordFlowNavigationTest {
                     val colorHex = backStackEntry.arguments?.getString("color") ?: "FFFF8686"
 
                     // HEX string → Color 변환
-                    val color = try {
-                        Color(colorHex.toLong(16))
-                    } catch (_: Exception) {
-                        Color.Gray
-                    }
+                    val color =
+                        try {
+                            Color(colorHex.toLong(16))
+                        } catch (_: Exception) {
+                            Color.Gray
+                        }
 
                     RecordDetailScreen(
                         navController = navController,
                         recordId = id,
                         title = title,
                         color = color,
-                        timerViewModel = timerViewModel
+                        timerViewModel = timerViewModel,
                     )
                 }
             }

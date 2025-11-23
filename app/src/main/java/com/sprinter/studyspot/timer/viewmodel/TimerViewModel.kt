@@ -17,35 +17,36 @@ class TimerViewModel : ViewModel() {
     val timers: List<TimerItemData> get() = _timers
 
     // 타이머의 총 소요시간
-    fun getTotalTimerSeconds(): Long {
-        return timers.sumOf { timer ->
+    fun getTotalTimerSeconds(): Long =
+        timers.sumOf { timer ->
             (timer.hour * 3600L) + (timer.minute * 60L) + timer.second
         }
-    }
+
     // ✅ 기록 데이터 (내부 mutable, 외부는 읽기 전용으로 노출)
-    private val _records = mutableStateListOf(
-        RecordData(
-            id = "0",
-            title = "전체 시간",
-            color = Color(0xFFFFFFFF),
-            totalTime = "02:10",
-            dayCounts = mapOf(2 to 1, 3 to 3, 4 to 5)
-        ),
-        RecordData(
-            id = "1",
-            title = "자바스크립트",
-            color = Color(0xFFFF8686),
-            totalTime = "01:20",
-            dayCounts = mapOf(1 to 2, 2 to 5, 3 to 6)
-        ),
-        RecordData(
-            id = "2",
-            title = "파이썬",
-            color = Color(0xFFFFE382),
-            totalTime = "00:45",
-            dayCounts = mapOf(1 to 1, 3 to 1, 4 to 1)
+    private val _records =
+        mutableStateListOf(
+            RecordData(
+                id = "0",
+                title = "전체 시간",
+                color = Color(0xFFFFFFFF),
+                totalTime = "02:10",
+                dayCounts = mapOf(2 to 1, 3 to 3, 4 to 5),
+            ),
+            RecordData(
+                id = "1",
+                title = "자바스크립트",
+                color = Color(0xFFFF8686),
+                totalTime = "01:20",
+                dayCounts = mapOf(1 to 2, 2 to 5, 3 to 6),
+            ),
+            RecordData(
+                id = "2",
+                title = "파이썬",
+                color = Color(0xFFFFE382),
+                totalTime = "00:45",
+                dayCounts = mapOf(1 to 1, 3 to 1, 4 to 1),
+            ),
         )
-    )
     val records: List<RecordData> get() = _records
 
     fun addTimer(timer: TimerItemData) {
@@ -69,7 +70,7 @@ class TimerViewModel : ViewModel() {
         title: String,
         color: Color,
         totalTime: String,
-        dayCounts: Map<Int, Int>
+        dayCounts: Map<Int, Int>,
     ) {
         _records.add(
             RecordData(
@@ -77,10 +78,11 @@ class TimerViewModel : ViewModel() {
                 title = title,
                 color = color,
                 totalTime = totalTime,
-                dayCounts = dayCounts
-            )
+                dayCounts = dayCounts,
+            ),
         )
     }
+
     var selectedTab by mutableStateOf(0)
         private set
 
@@ -114,13 +116,14 @@ class TimerViewModel : ViewModel() {
 
             // 예시: count 만큼 더미 데이터 생성 (지금은 더미 → 나중에 실제 데이터 연결)
             repeat(count) {
-                val item = DailyFocus(
-                    timerTitle = record.title,
-                    color = record.color,
-                    start = "13:00:00",
-                    end = "13:10:00",
-                    duration = "00:10:00"
-                )
+                val item =
+                    DailyFocus(
+                        timerTitle = record.title,
+                        color = record.color,
+                        start = "13:00:00",
+                        end = "13:10:00",
+                        duration = "00:10:00",
+                    )
                 result.getOrPut(record.title) { mutableListOf() }.add(item)
             }
         }
@@ -129,29 +132,30 @@ class TimerViewModel : ViewModel() {
     }
 
     fun getRecordDetailByDay(day: Int): List<RecordDetailItem> {
-
         // TODO: 실제 기록 DB 연동 시 교체 가능
-        val example = listOf(
-            RecordDetailItem(
-                title = "자바스크립트",
-                color = Color(0xFFFF8686),
-                totalTimeFormatted = "00:20:00",
-                records = listOf(
-                    RecordDetailRowData("13:00:00", "13:10:00", "00:10:00"),
-                    RecordDetailRowData("14:00:00", "14:10:00", "00:10:00")
-                )
-            ),
-            RecordDetailItem(
-                title = "파이썬",
-                color = Color(0xFFFFE382),
-                totalTimeFormatted = "00:10:00",
-                records = listOf(
-                    RecordDetailRowData("13:00:00", "13:10:00", "00:10:00")
-                )
+        val example =
+            listOf(
+                RecordDetailItem(
+                    title = "자바스크립트",
+                    color = Color(0xFFFF8686),
+                    totalTimeFormatted = "00:20:00",
+                    records =
+                        listOf(
+                            RecordDetailRowData("13:00:00", "13:10:00", "00:10:00"),
+                            RecordDetailRowData("14:00:00", "14:10:00", "00:10:00"),
+                        ),
+                ),
+                RecordDetailItem(
+                    title = "파이썬",
+                    color = Color(0xFFFFE382),
+                    totalTimeFormatted = "00:10:00",
+                    records =
+                        listOf(
+                            RecordDetailRowData("13:00:00", "13:10:00", "00:10:00"),
+                        ),
+                ),
             )
-        )
 
         return example
     }
-
 }

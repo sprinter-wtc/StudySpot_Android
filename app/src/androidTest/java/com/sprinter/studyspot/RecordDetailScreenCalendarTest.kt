@@ -2,8 +2,11 @@ package com.sprinter.studyspot
 
 import androidx.activity.ComponentActivity
 import androidx.compose.ui.semantics.SemanticsProperties
-import androidx.compose.ui.test.*
+import androidx.compose.ui.test.SemanticsMatcher
+import androidx.compose.ui.test.assert
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
+import androidx.compose.ui.test.onNodeWithContentDescription
+import androidx.compose.ui.test.performClick
 import androidx.navigation.compose.rememberNavController
 import com.sprinter.studyspot.timer.ui.RecordDetailScreen
 import com.sprinter.studyspot.timer.viewmodel.TimerViewModel
@@ -16,7 +19,6 @@ import org.junit.Test
  * 공부한 날짜 강조 및 날짜 선택 기능 검증
  **/
 class RecordDetailScreenCalendarTest {
-
     @get:Rule
     val composeRule = createAndroidComposeRule<ComponentActivity>()
 
@@ -26,7 +28,7 @@ class RecordDetailScreenCalendarTest {
             RecordDetailScreen(
                 navController = rememberNavController(),
                 recordId = "1",
-                timerViewModel = TimerViewModel()
+                timerViewModel = TimerViewModel(),
             )
         }
 
@@ -37,11 +39,14 @@ class RecordDetailScreenCalendarTest {
         composeRule.onNodeWithContentDescription("day-4").performClick()
 
         // 선택되면 색상이 FF8686 (선택 색)
-        composeRule.onNodeWithContentDescription("day-4")
-            .assert(SemanticsMatcher.expectValue(
-                SemanticsProperties.ContentDescription,
-                listOf("day-4")
-            ))
+        composeRule
+            .onNodeWithContentDescription("day-4")
+            .assert(
+                SemanticsMatcher.expectValue(
+                    SemanticsProperties.ContentDescription,
+                    listOf("day-4"),
+                ),
+            )
     }
 
     @Test
@@ -50,7 +55,7 @@ class RecordDetailScreenCalendarTest {
             RecordDetailScreen(
                 navController = rememberNavController(),
                 recordId = "1",
-                timerViewModel = TimerViewModel()
+                timerViewModel = TimerViewModel(),
             )
         }
 

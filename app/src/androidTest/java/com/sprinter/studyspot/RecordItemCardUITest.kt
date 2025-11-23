@@ -14,20 +14,18 @@ import org.junit.Test
  * 클릭 동작, 레이아웃 배치, 색상 표시 등이 정상적으로 보이는지 검증
  */
 class RecordItemCardUITest {
-
     @get:Rule
     val composeRule = createAndroidComposeRule<ComponentActivity>()
 
     @Test
     fun recordItemCard_rendersCorrectly() {
-
         composeRule.setContent {
             RecordItemCard(
                 color = Color(0xFFFF8686),
                 title = "자바스크립트",
                 totalTime = "01:20",
                 dayCounts = mapOf(1 to 2, 3 to 1),
-                onClick = {}
+                onClick = {},
             )
         }
 
@@ -48,7 +46,7 @@ class RecordItemCardUITest {
                 title = "테스트 카드",
                 totalTime = "00:30",
                 dayCounts = mapOf(),
-                onClick = { clicked = true }
+                onClick = { clicked = true },
             )
         }
 

@@ -14,7 +14,6 @@ import org.junit.Test
  * RecordItemCard 목록이 정상적으로 표시되는지 확인
  */
 class TimerScreenRecordTabTest {
-
     @get:Rule
     val composeRule = createAndroidComposeRule<ComponentActivity>()
 
@@ -24,7 +23,7 @@ class TimerScreenRecordTabTest {
             val viewModel = TimerViewModel()
             TimerScreen(
                 navController = rememberNavController(),
-                timerViewModel = viewModel
+                timerViewModel = viewModel,
             )
         }
 
@@ -33,7 +32,8 @@ class TimerScreenRecordTabTest {
 
         // then: Dummy 기록 데이터 중 하나의 제목이 화면에 표시되어야 한다.
         // 🔹 TimerViewModelTest 에서 getRecordById("1") 의 title 이 "자바스크립트" 였으니까 그걸 기준으로 검증
-        composeRule.onNodeWithText("자바스크립트")
+        composeRule
+            .onNodeWithText("자바스크립트")
             .assertExists("기록 탭 선택 후 '자바스크립트' 기록 카드가 표시되지 않았습니다.")
     }
 }

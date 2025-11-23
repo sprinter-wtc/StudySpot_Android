@@ -11,7 +11,6 @@ import org.junit.Test
  * addRecordForTest(), getRecordById(), records 상태 변화 확인
  */
 class TimerViewModelRecordTest {
-
     private lateinit var viewModel: TimerViewModel
 
     @Before
