@@ -6,23 +6,62 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.graphics.Color
 import androidx.lifecycle.ViewModel
+import androidx.lifecycle.viewModelScope
+import com.sprinter.studyspot.data.timer.repository.TimerRepository
 import com.sprinter.studyspot.timer.model.RecordDetailItem
 import com.sprinter.studyspot.timer.model.RecordDetailRowData
+import com.sprinter.studyspot.timer.model.Timer
 import com.sprinter.studyspot.timer.ui.component.DailyFocus
 import com.sprinter.studyspot.timer.ui.component.RecordData
 import com.sprinter.studyspot.timer.ui.component.TimerItemData
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.launch
 
 class TimerViewModel : ViewModel() {
-    private val _timers = mutableStateListOf<TimerItemData>()
-    val timers: List<TimerItemData> get() = _timers
+
+    private val timerRepository = TimerRepository()
+
+    // 🟢 핵심 수정: MutableList<Timer> 를 StateFlow 로 관리
+    private val _timers: MutableStateFlow<MutableList<Timer>> =
+        MutableStateFlow(mutableListOf())
+    val timers: StateFlow<MutableList<Timer>> = _timers
+
+    private val _loading = MutableStateFlow(false)
+    val loading: StateFlow<Boolean> = _loading
+
+    private val _error = MutableStateFlow<String?>(null)
+    val error: StateFlow<String?> = _error
+
+    // 🔥 타이머 전체 조회
+    fun loadTimers(token: String) {
+        viewModelScope.launch {
+            _loading.value = true
+            _error.value = null
+
+            val result = timerRepository.getTimers(token)
+
+            result.onSuccess { list ->
+                android.util.Log.d("TimerViewModel", "🔥 API 성공! timers = $list")
+                _timers.value = list.toMutableList()   // 🟢 서버 데이터로 교체
+            }.onFailure { e ->
+                android.util.Log.e("TimerViewModel", "❌ API 실패: ${e.message}", e)
+                _error.value = e.message ?: "Unknown error"
+            }
+
+            _loading.value = false
+        }
+    }
 
     // 타이머의 총 소요시간
     fun getTotalTimerSeconds(): Long =
-        timers.sumOf { timer ->
+        _timers.value.sumOf { timer ->
             (timer.hour * 3600L) + (timer.minute * 60L) + timer.second
         }
 
-    // ✅ 기록 데이터 (내부 mutable, 외부는 읽기 전용으로 노출)
+    // ---------------------------------------------------------
+    // 기록 데이터 (기존 코드 그대로 유지)
+    // ---------------------------------------------------------
     private val _records =
         mutableStateListOf(
             RecordData(
@@ -49,23 +88,39 @@ class TimerViewModel : ViewModel() {
         )
     val records: List<RecordData> get() = _records
 
-    fun addTimer(timer: TimerItemData) {
-        _timers.add(timer)
+    // 🟢 addTimer 수정 (TimerItemData → Timer 로 바꾸는 게 맞음)
+    fun addTimer(timer: Timer) {
+        val list = _timers.value
+        list.add(timer)
+        _timers.value = list
     }
 
-    fun deleteTimer(id: String) {
-        _timers.removeAll { it.id == id }
+    // 🟢 deleteTimer 수정
+    fun deleteTimer(id: Int) {
+        val list = _timers.value
+        list.removeAll { it.id == id }
+        _timers.value = list
     }
 
-    fun updateTimer(updated: TimerItemData) {
-        val idx = _timers.indexOfFirst { it.id == updated.id }
-        if (idx != -1) _timers[idx] = updated else _timers.add(updated)
+    // 🟢 updateTimer 수정
+    fun updateTimer(updated: Timer) {
+        val list = _timers.value
+        val idx = list.indexOfFirst { it.id == updated.id }
+
+        if (idx != -1) {
+            list[idx] = updated
+        } else {
+            list.add(updated)
+        }
+
+        _timers.value = list
     }
 
-    // ✅ recordId로 RecordData 가져오기
+    // ---------------------------------------------------------
+    // 기록 상세 관련 함수들 (기존 코드 그대로 유지)
+    // ---------------------------------------------------------
     fun getRecordById(id: String): RecordData? = records.find { it.id == id }
 
-    // 테스트에서 기록을 부여하기 위한 함수
     fun addRecordForTest(
         title: String,
         color: Color,
@@ -90,7 +145,6 @@ class TimerViewModel : ViewModel() {
         selectedTab = tabIndex
     }
 
-    // 다음 타이머 세부 내용 파악을 위한 함수
     fun getNextRecordId(currentId: String): String? {
         val index = _records.indexOfFirst { it.id == currentId }
         if (index != -1 && index < _records.lastIndex) {
@@ -99,7 +153,6 @@ class TimerViewModel : ViewModel() {
         return null
     }
 
-    // 이전 타이머 세부 내용 파악을 위한 함수
     fun getPrevRecordId(currentId: String): String? {
         val index = _records.indexOfFirst { it.id == currentId }
         if (index > 0) {
@@ -114,7 +167,6 @@ class TimerViewModel : ViewModel() {
         records.filter { it.id != "0" }.forEach { record ->
             val count = record.dayCounts[day] ?: return@forEach
 
-            // 예시: count 만큼 더미 데이터 생성 (지금은 더미 → 나중에 실제 데이터 연결)
             repeat(count) {
                 val item =
                     DailyFocus(
@@ -127,12 +179,10 @@ class TimerViewModel : ViewModel() {
                 result.getOrPut(record.title) { mutableListOf() }.add(item)
             }
         }
-
         return result
     }
 
     fun getRecordDetailByDay(day: Int): List<RecordDetailItem> {
-        // TODO: 실제 기록 DB 연동 시 교체 가능
         val example =
             listOf(
                 RecordDetailItem(
@@ -155,7 +205,6 @@ class TimerViewModel : ViewModel() {
                         ),
                 ),
             )
-
         return example
     }
 }

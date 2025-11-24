@@ -54,6 +54,19 @@ dependencies {
     // 네비게이션 바를 위한 의존성 추가
     implementation("androidx.navigation:navigation-compose:2.8.3")
 
+    // Retrofit
+    implementation("com.squareup.retrofit2:retrofit:2.9.0")
+
+    // Gson converter
+    implementation("com.squareup.retrofit2:converter-gson:2.9.0")
+
+    // OkHttp
+    implementation("com.squareup.okhttp3:okhttp:4.11.0")
+    implementation("com.squareup.okhttp3:logging-interceptor:4.11.0")
+
+    // DataStore (Preferences)
+    implementation("androidx.datastore:datastore-preferences:1.1.1")
+
     // 테스트 케이스 작성을 위한 의존성 추가
     testImplementation("junit:junit:4.13.2")
 

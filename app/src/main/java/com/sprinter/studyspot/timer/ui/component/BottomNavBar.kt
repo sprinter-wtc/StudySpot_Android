@@ -2,15 +2,7 @@ package com.sprinter.studyspot.timer.ui.component
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.*
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -31,20 +23,25 @@ fun BottomNavBar(
     currentRoute: String,
 ) {
     Row(
-        modifier =
-            Modifier
-                .fillMaxWidth()
-                .height(76.dp)
-                .background(Color.White)
-                .padding(horizontal = 36.dp),
+        modifier = Modifier
+            .fillMaxWidth()
+            .height(76.dp)
+            .background(Color.White)
+            .padding(horizontal = 36.dp),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.SpaceBetween,
     ) {
         BottomNavItem(
             icon = R.drawable.ic_clock,
             label = "타이머",
-            isSelected = currentRoute == "timer",
-            onClick = { navController.navigate("timer") },
+            isSelected = currentRoute.startsWith("timer"),
+            onClick = {
+                navController.navigate(
+                    "timer?title=기본%20타이머&color=0&hour=0&minute=0&second=0"
+                ) {
+                    launchSingleTop = true
+                }
+            },
         )
 
         BottomNavItem(
@@ -71,10 +68,9 @@ private fun BottomNavItem(
     onClick: () -> Unit,
 ) {
     Column(
-        modifier =
-            Modifier
-                .width(60.dp)
-                .clickable(onClick = onClick),
+        modifier = Modifier
+            .width(60.dp)
+            .clickable(onClick = onClick),
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
         Icon(
